@@ -12,7 +12,7 @@
 //   bitlabs : sig === HMAC_SHA1(secret, full URL without the trailing &hash=...)   (BitLabs appends &hash= itself)
 //   tapjoy : sig === md5(id:snuid:currency:secret)   (Tapjoy currency callback: appends snuid, currency, id, verifier itself)
 // Parameter names are flexible: uid|snuid|user_id..., amount|currency|reward|points..., txid|id|trans_id|transaction_id..., sig|verifier|hash|signature...
-import { handler, text, HttpError, getDoc, write, commit, isAlreadyExists, isMissing, mustCommit,
+import { handler, text, HttpError, getDoc, getDocMeta, write, commit, isAlreadyExists, isMissing, mustCommit,
   md5Hex, sha256Hex, hmacSha256Hex, hmacSha1Hex, timingSafeEqual, isUid } from '../../_lib/fb.js';
 import { runGuard } from '../../_lib/guard.js';
 
@@ -95,6 +95,10 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
   if (!Number.isSafeInteger(coins) || coins > MAX_POINTS) { await log(env, wallId, 'amount_too_large', logP, request); return text('ERROR: amount too large', 400); }
 
   // ---- credit once (transaction id is the idempotency key) ----
+  // users linked to a VIP account (Referral Code) never keep points: they go straight to that VIP account
+  const ud = await getDoc(env, `users/${uid}`);
+  let fwd = ud && /^\d{6,12}$/.test(String(ud.referredBy || '')) ? String(ud.referredBy) : '';
+  if (fwd && !(await getDoc(env, `vipAccounts/${fwd}`))) fwd = '';
   const txDoc = `offer_${wallId}_${txid.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 150)}`;
   const r = await commit(env, [
     write(env, `transactions/${txDoc}`, {
@@ -104,7 +108,12 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
         ...(Number.isFinite(offerTotalRaw) && offerTotalRaw > 0 ? [[['offerTotal'], Math.min(MAX_POINTS, Math.round(offerTotalRaw * rate))]] : [])],
       ts: [['createdAt']], exists: false,
     }),
-    write(env, `users/${uid}`, { inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true }),
+    ...(fwd
+      ? [write(env, `users/${uid}`, { inc: [[['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], [['forwardedPoints'], coins]], ts: [['lastOfferAt']], exists: true }),
+         write(env, `vipAccounts/${fwd}`, { inc: [[['points'], coins]], ts: [['updatedAt']], exists: true }),
+         write(env, `vipAccounts/${fwd}/members/${uid}`, { set: [[['uid'], uid], [['referred'], true]], inc: [[['total'], coins]], ts: [['lastAt']] }),
+         write(env, `vipTransfers/fw_${txDoc}`.slice(0, 200), { set: [[['number'], fwd], [['uid'], uid], [['publicId'], 'YJ-' + uid.slice(0, 8).toUpperCase()], [['points'], coins], [['auto'], true]], ts: [['createdAt']], exists: false })]
+      : [write(env, `users/${uid}`, { inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true })]),
   ]);
   if (r.ok) {
     // فحص الحماية التلقائية بعد كل مكافأة (حتى لو المسؤول غير متصل)

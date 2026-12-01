@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101a45"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="data:,">
+<script>try{document.documentElement.setAttribute("data-skin",localStorage.getItem("acct_skin")==="day"?"day":"night")}catch(e){document.documentElement.setAttribute("data-skin","night")}</script><meta name="theme-color" content="#101a45"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="data:,">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Account</title>
@@ -102,6 +102,36 @@ input::placeholder{color:#7f8ccc}
 .tabbar button.on{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
 input,select{background:#0f1a4a}
 .gbtn{box-shadow:0 10px 24px #0006}
+
+/* ===== skins: night (gold on black-navy) / day (sky blue + gold) ===== */
+html[data-skin="night"]{--bg:#030a22;--card:#071337;--card2:#0c1f58;--line:#e0a62d;--field:#050e2d;--gold:#ffd24a;--mut:#9fb0e6}
+html[data-skin="day"]{--bg:#1d6ae0;--card:#1953bf;--card2:#2a74ea;--line:#ffd35a;--field:#113f98;--gold:#ffd24a;--mut:#d4e6ff;--ink:#fff}
+html[data-skin="night"] body::before{background:radial-gradient(120% 50% at 50% -8%,#1b3a9a88,transparent 60%),radial-gradient(60% 40% at 100% 100%,#ffb80022,transparent 70%),linear-gradient(180deg,#030a22,#020615)}
+html[data-skin="day"] body::before{background:radial-gradient(60% 30% at 15% 8%,#ffffff55,transparent 70%),radial-gradient(70% 30% at 90% 38%,#ffffff40,transparent 70%),radial-gradient(70% 30% at 10% 80%,#ffffff35,transparent 70%),linear-gradient(180deg,#3d92ff,#1d6ae0 50%,#0f48b5)}
+html[data-skin] body{background-image:none}
+html[data-skin] .card{border:2px solid var(--line);border-radius:26px;box-shadow:0 0 0 1px #0006,0 0 26px #ffc93c33,inset 0 0 30px #ffffff10}
+html[data-skin="night"] .card{background:linear-gradient(160deg,#0b1d52f0,#050f33f5)}
+html[data-skin="day"] .card{background:linear-gradient(160deg,#2a74eaf0,#1953bff5)}
+html[data-skin] .hero{color:#fff;padding:22px 20px 20px}
+html[data-skin] .hero small{color:var(--gold);opacity:1;font-size:15px;letter-spacing:1px}
+html[data-skin] .hero .pts{font-size:68px;background:linear-gradient(180deg,#fff2a8,#ffc21f 55%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 8px #0008)}
+html[data-skin] .hero .usd{color:#ffd24a;font-size:34px;text-shadow:0 3px 10px #000a}
+html[data-skin] .hero::after{content:"💰";opacity:1;font-size:120px;right:-4px;bottom:34px;filter:drop-shadow(0 8px 14px #000a) drop-shadow(0 0 18px #ffc93c88);animation:skBob 3.4s ease-in-out infinite}
+html[data-skin] .hero::before{background:radial-gradient(70% 80% at 15% 0%,#ffffff22,transparent 60%)}
+html[data-skin] .chip{background:#00000044;color:#fff;border:1px solid #ffffff22}
+@keyframes skBob{50%{transform:translateY(-6px) rotate(3deg)}}
+html[data-skin] .numbox{border:2px solid var(--line);background:#00000040}
+html[data-skin] .numbox b{font-size:34px;text-shadow:0 0 14px #ffc93c88}
+html[data-skin] .tabbar{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:8px;border:2px solid var(--line);border-radius:26px;box-shadow:0 0 22px #ffc93c44,0 10px 30px #0008}
+html[data-skin="night"] .tabbar{background:#050f33f2}html[data-skin="day"] .tabbar{background:#1953bff2}
+html[data-skin] .tabbar button.on{background:linear-gradient(180deg,#ffc93c22,#ffc93c0a);box-shadow:inset 0 0 0 1.5px var(--line);color:#fff}
+html[data-skin] .brand,html[data-skin] .who b{color:var(--gold);text-shadow:0 0 14px #ffc93c88}
+html[data-skin] .avatar{border-radius:18px;background:url(/icons/logo-dark.png) center/cover;color:transparent;box-shadow:0 0 0 2px var(--line),0 6px 18px #0008}
+html[data-skin="day"] .avatar{background-image:url(/icons/logo-sky.png)}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.skins button{padding:16px;border-radius:18px;border:2px solid var(--line);font-weight:900;font-size:16px;cursor:pointer;color:#fff}
+.skins .sk-n{background:linear-gradient(160deg,#0b1d52,#030a22)}.skins .sk-d{background:linear-gradient(160deg,#3d92ff,#1953bf)}
+.skins button.on{box-shadow:0 0 0 3px #ffd24a,0 0 22px #ffc93caa}
 </style>
 </head>
 <body>
@@ -167,6 +197,7 @@ input,select{background:#0f1a4a}
   </section>
 
   <section id="tabProfile" class="hidden">
+   <div class="card"><h3>Appearance</h3><div class="skins"><button class="sk-n" id="skN" type="button">🌙 Night</button><button class="sk-d" id="skD" type="button">☀️ Day</button></div></div>
    <div class="card"><h3>Your account</h3>
     <div class="kv"><span>Name</span><b id="pName"></b></div><div class="kv"><span>Category</span><b id="pMethod"></b></div><div class="kv"><span>ID number</span><b id="pWallet"></b></div><div class="kv"><span>Google</span><b id="pMail"></b></div><div class="kv"><span>Account ID</span><b id="pNum"></b></div>
     <p class="note" style="margin-bottom:0">Your Account ID can only be changed by the admin.</p></div>
@@ -290,7 +321,7 @@ $('pinBtn').onclick=async()=>{
  const pin=$('pinIn').value.trim();if(!draft)return screen('setup');if(!/^\d{6}$/.test(pin))return say('pinMsg','Enter the 6-digit PIN','bad');
  if($('pinIn2').value.trim()!==pin)return say('pinMsg','The two PINs do not match','bad');
  $('pinBtn').disabled=true;say('pinMsg','Creating…');
- try{await api('register',{...draft,pin});say('pinMsg','');draft=null;busy=false;await load(false)}
+ try{await api('register',{...draft,pin,deviceId:(()=>{let d=LS.get('acct_dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');LS.set('acct_dev',d)}return d})()});say('pinMsg','');draft=null;busy=false;await load(false)}
  catch(e){say('pinMsg',e.message,'bad');if(e.status===400&&/ID/.test(e.message)){screen('setup');say('regMsg',e.message,'bad')}$('pinIn').value='';$('pinIn2').value=''}finally{$('pinBtn').disabled=false}
 };
 $('sSave').onclick=async()=>{
@@ -309,6 +340,9 @@ $('bPoints').onclick=()=>tab('p');$('bPay').onclick=()=>tab('y');$('bProf').oncl
 $('paidOk').onclick=()=>{$('paid').classList.add('hidden');tab('y')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 onAuthStateChanged(auth,u=>{user=(u&&!u.isAnonymous)?u:null;if(!user){clearInterval(timer);screen('login');return}load(false)});
+
+const skin=v=>{document.documentElement.setAttribute('data-skin',v);LS.set('acct_skin',v);$('skN').classList.toggle('on',v==='night');$('skD').classList.toggle('on',v==='day');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='day'?'#1d6ae0':'#030a22'};
+$('skN').onclick=()=>skin('night');$('skD').onclick=()=>skin('day');skin(document.documentElement.getAttribute('data-skin')==='day'?'day':'night');
 </script>
 </body>
 </html>

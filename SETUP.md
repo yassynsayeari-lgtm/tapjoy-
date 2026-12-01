@@ -18,3 +18,10 @@
 
 ## VIP registration (automatic)
 The Account ID is generated automatically when a VIP signs in with Google and creates the account; the VIP only chooses a 6-digit PIN. The admin "المميزون" list shows name, category, category ID, Account ID and PIN in one card (copy buttons + copy all). Redeploy Cloudflare Pages after pushing.
+
+## v22 — sign-in, referral, alerts, designs
+- Firebase Authentication: enable **Email/Password** (besides Google + Anonymous). The user app now requires Login / Create Account (anonymous visitors are linked to the new account, keeping their points).
+- Referral Code = the VIP **Account ID**. A user linked to a VIP sends every earned point straight to that VIP account (server-side in the postback) and has no withdrawals.
+- `Enter Account ID` and `/api/acct/transfer` were removed.
+- Publish `firestore.rules` again (new `vipAlerts` rule).
+- Admin → الخطر → غرفة المراقبة → «قائمة التنبيهات»: duplicate-ID alerts (no ban), hide-withdrawal-after-N-offers rule, radar, device notifications.

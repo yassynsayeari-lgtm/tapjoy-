@@ -247,6 +247,10 @@ service cloud.firestore {
       }
     }
 
+    match /vipAlerts/{id} {
+      allow read, write: if isStaff();
+    }
+
     match /vipWithdrawals/{id} {
       allow read, write: if isStaff();
     }
