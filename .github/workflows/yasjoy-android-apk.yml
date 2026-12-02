@@ -11,7 +11,7 @@ on:
       - '.well-known/**'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -54,3 +54,21 @@ jobs:
           name: YASJOY-3-APKs
           path: output/*.apk
           retention-days: 30
+
+      - name: Publish APKs to the apks branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan apks
+          git rm -rf . -q || true
+          cp output/*.apk .
+          git add ./*.apk
+          git commit -q -m "YASJOY APKs for ${GITHUB_SHA}"
+          git push -f origin apks
+
+      - name: Publish a GitHub release with the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest -y --cleanup-tag || true
+          gh release create apk-latest output/*.apk --title "YASJOY APKs" --notes "YASJOY-User.apk / YASJOY-Admin.apk / YASJOY-Account.apk" --target "${GITHUB_SHA}"
