@@ -527,6 +527,33 @@ html #userList .item.fx-user{display:grid!important;grid-template-columns:112px 
 .fx-btnrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fx-btnrow .btn{margin:0!important;padding:11px 4px;font-size:13px}
 .fx-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.fx-sumc{background:#00000050;border:1.5px solid #2b8bff;border-radius:14px;padding:8px;text-align:center;box-shadow:0 0 14px #1e7bff55}.fx-sumc small{display:block;color:#bcd0ff;font-size:12px}.fx-sumc b{color:#fff;font-size:17px}
 #userFilters .chip{font-size:13px;padding:6px 10px!important}
+
+/* users list: one column, wide cards that also work on desktop */
+html #userList{display:flex!important;flex-direction:column;gap:16px;max-width:980px;margin:0 auto}
+html #userList .item.fx-user{grid-template-columns:170px 1fr;width:100%;box-sizing:border-box;margin:0!important}
+.fx-user>.fx-art{grid-column:1;grid-row:3/span 4;min-height:150px}
+.fx-user>.fx-stbox{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fx-stbox>.fx-st{grid-column:auto!important;margin:0!important;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center}
+.fx-stbox>.user-sub,.fx-stbox>.user-ip{grid-column:1/-1!important}
+.fx-stbox>.user-total{background:#0b3a4f66!important;border-color:#18c8ff66!important}
+.fx-user .fx-treasure{font-size:84px}.fx-user .fx-shield{width:120px;height:130px;font-size:78px}.fx-user .fx-coins{font-size:24px;max-width:140px}
+.fx-btnrow .btn{white-space:nowrap;writing-mode:horizontal-tb!important;width:auto!important;min-width:0}
+.fx-head .badge,.fx-head .riskbtn{white-space:nowrap;writing-mode:horizontal-tb!important}
+.fx-tag.ref{border-radius:12px;white-space:normal;line-height:1.5}
+@media(max-width:560px){html #userList .item.fx-user{grid-template-columns:104px 1fr}.fx-user>.fx-stbox{grid-template-columns:1fr}.fx-user .fx-treasure{font-size:56px}.fx-user .fx-shield{width:84px;height:92px;font-size:54px}}
+
+.fx-user>.fx-art,.fx-user>.fx-art>*{background:transparent!important;box-shadow:none}
+.fx-user>.fx-art{border-radius:20px!important;background:radial-gradient(ellipse at 50% 85%,var(--uc,#3b7bff)55,transparent 65%)!important;border:0!important}
+.fx-user>.fx-art:after{content:"";position:absolute;left:12%;right:12%;bottom:6px;height:18px;border-radius:50%;background:radial-gradient(ellipse,#18c8ffcc,#18c8ff00 70%);filter:blur(1px)}
+.fx-stbox>.fx-st{background:#00000055!important;border:1.5px solid #ffffff24!important;border-radius:12px!important;padding:9px 12px!important;color:#fff!important;font-size:14px;font-weight:700;justify-content:space-between;gap:8px}
+.fx-head .fx-t{font-size:22px}
+.fx-head .badge{background:#0c8a4a40!important;color:#7dffb0!important;border:1.5px solid #35e08a!important;border-radius:999px!important;padding:6px 14px!important;font-weight:800}
+.u-ban .fx-head .badge{background:#a90f2a40!important;color:#ffb3bd!important;border-color:#ff5a70!important}
+.fx-head .riskbtn{border-radius:999px!important;padding:6px 14px!important;font-weight:800;background:#00000055!important;border:1.5px solid #35e08a!important;color:#7dffb0!important}
+.fx-head .rb-lo{border-color:#ffd24a!important;color:#ffe58a!important}.fx-head .rb-mid{border-color:#ff9a2a!important;color:#ffc27a!important}.fx-head .rb-hi{border-color:#ff5a70!important;color:#ffb3bd!important}
+.fx-user>.fx-uid{color:#9db3ee!important;font-size:13px}
+.fx-btnrow .btn:not(.danger){background:linear-gradient(180deg,#1f6bff,#0b3fd0)!important}
+.fx-stbox>.user-sub{order:2}.fx-stbox>.user-geo:not(.user-ip){order:3}.fx-stbox>.fx-st:last-child:not(.user-ip){order:4}.fx-stbox>.user-ip{order:5}
 /* risk: radar */
 .fx-radar{position:relative;width:120px;height:120px;margin:6px auto 12px;border-radius:50%;border:2px solid #35e08a88;background:radial-gradient(circle,#0c3b2a 0,#041a12 70%);box-shadow:0 0 24px #35e08a66,inset 0 0 24px #35e08a33;overflow:hidden}
 .fx-radar:before,.fx-radar:after{content:"";position:absolute;inset:18%;border:1px solid #35e08a55;border-radius:50%}.fx-radar:after{inset:36%}
@@ -1248,7 +1275,7 @@ function renderUsers(){const q=$('search').value.trim().toLowerCase(),list=$('us
   if(!confirm('أُوقف هذا الحساب تلقائيًا بسبب تغيّر الدولة ('+(u.countryCode||'?')+' ← '+u.lastCountryCode+').\nإعادة الحساب تعني قبول الدولة الجديدة ('+u.lastCountryCode+') كدولته الثابتة. متابعة؟'))return;
   await updateDoc(doc(db,'users',u.id),{banned:false,countryCode:u.lastCountryCode,country:u.lastCountry||'',previousCountryCode:u.countryCode||'',banReason:'',restoredAt:serverTimestamp()});return;
  }
- await updateDoc(doc(db,'users',u.id),u.banned?(u.banReason==='tampering'?{banned:false,banReason:'',tamperingReviewedAt:serverTimestamp()}:{banned:false,banReason:'',unbannedAt:serverTimestamp()}):{banned:true,banReason:'manual',bannedBy:'admin',bannedAt:serverTimestamp()})}catch(e){alert('تعذّر تغيير الحظر: '+e.message)}};btnrow.append(b);const del=el('button','حذف المستخدم نهائيًا','btn danger');del.onclick=()=>deleteUserCompletely(u,del);btnrow.append(del);list.append(c)})}
+ await updateDoc(doc(db,'users',u.id),u.banned?(u.banReason==='tampering'?{banned:false,banReason:'',tamperingReviewedAt:serverTimestamp()}:{banned:false,banReason:'',unbannedAt:serverTimestamp()}):{banned:true,banReason:'manual',bannedBy:'admin',bannedAt:serverTimestamp()})}catch(e){alert('تعذّر تغيير الحظر: '+e.message)}};btnrow.append(b);const del=el('button','حذف المستخدم نهائيًا','btn danger');del.onclick=()=>deleteUserCompletely(u,del);btnrow.append(del);{const stb=el('div','','fx-stbox');[...c.querySelectorAll(':scope>.fx-st')].forEach(x=>stb.append(x));c.insertBefore(stb,btnrow)}list.append(c)})}
 async function showWithdrawalDetails(w,box,button){button.disabled=true;button.textContent='جارٍ تحميل التفاصيل…';box.replaceChildren(el('div','جارٍ تحميل تفاصيل الطلب…','muted'));try{const uid=withdrawalUid(w),txSnap=await getDoc(doc(db,'transactions',w.id));box.replaceChildren();box.append(el('strong','تفاصيل طلب السحب'));box.append(detailLine('المعرّف العام',w.publicId),detailLine('التاريخ والوقت',displayDate(w.createdAt)));box.append(el('h4','التحقق من سجل المعاملة'));if(!txSnap.exists())box.append(el('p','لا يوجد سجل معاملة مطابق لهذا الطلب.','warn'));else{const tx=txSnap.data(),expected=-withdrawalPoints(w),actual=Number(tx.coins??tx.amount??tx.points),checks=[['معرّف الطلب',String(tx.withdrawalId||'')===String(w.id)],['UID المستخدم',!!uid&&String(tx.uid||tx.userId||'')===String(uid)],['قيمة النقاط',Number.isFinite(expected)&&Number.isFinite(actual)&&actual===expected]],allOk=checks.every(x=>x[1]);checks.forEach(([label,ok])=>box.append(el('div',(ok?'✓ ':'✗ ')+label+(ok?' — مطابق':' — غير مطابق'),ok?'ok':'warn')));box.append(el('p',allOk?'تم العثور على سجل معاملة مطابق للطلب.':'سجل المعاملة موجود، لكن بعض بياناته غير متطابقة.',allOk?'ok':'warn'))}}catch(e){box.replaceChildren(el('p','تعذّر تحميل التفاصيل: '+e.message,'warn'))}finally{button.disabled=false;button.textContent='إخفاء/تحديث التفاصيل'}}
 function amountUnitFromLabel(label,method){
  const text=String(label||'').trim();
