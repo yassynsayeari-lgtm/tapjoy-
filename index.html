@@ -483,6 +483,7 @@ async function loadSocialLinks(){
  }catch(error){console.error("Social links error:",error);status.textContent="Could not load social links. Check Firebase rules and socialLinks/main."}
 }
 function renderOfferWalls(snapshot){
+ window.__lastWalls=snapshot;
  window.splashDone&&window.splashDone('walls');
  const host=document.getElementById("offersList"),dots=document.getElementById("offerDots");host.replaceChildren();if(dots)dots.replaceChildren();
  const walls=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(w=>w.visible!==false);
@@ -490,7 +491,7 @@ function renderOfferWalls(snapshot){
  walls.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
  for(const wall of walls){
   const name=typeof wall.name==="string"&&wall.name.trim()?wall.name.trim():"Offer wall",url=typeof wall.url==="string"&&/^https:\/\/\S+$/i.test(wall.url)?wall.url:"",enabled=wall.enabled===true&&!!url,logo=isImg(wall.logo)?wall.logo:"";
-  const shape=["arcade","tv","hud"].includes(wall.shape)?wall.shape:"";
+  const shape=["arcade","tv","hud"].includes(window.__shape)?window.__shape:"";
   if(shape){const card=document.createElement("article");card.className="offer shape-"+shape;const bd=typeof wall.badge==="string"?wall.badge.trim().slice(0,18):"";
    const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
    const scr=mk("div","sh-screen");if(logo){const im=document.createElement("img");im.alt=name;im.loading="lazy";im.src=logo;im.onerror=()=>{scr.replaceChildren(mk("b","sh-fb",name))};scr.append(im)}else scr.append(mk("b","sh-fb",name));
@@ -585,6 +586,7 @@ async function setupUser(user){
 }
 loadSocialLinks();
 onSnapshot(collection(db,"withdrawMethods"),renderWithdrawalMethods,error=>{console.error("Withdrawal methods listener error:",error);const host=document.getElementById("withdrawMethodsList");host.replaceChildren();const msg=document.createElement("div");msg.className="empty-offers withdraw-status";msg.textContent="Could not load withdrawal methods. Check Firebase rules.";host.appendChild(msg)});
+try{onSnapshot(doc(db,"settings","wallShape"),sn=>{const v=sn.exists()?sn.data().shape:"";if(v!==window.__shape){window.__shape=v;if(window.__lastWalls)renderOfferWalls(window.__lastWalls)}},()=>{})}catch(e){}
 onSnapshot(collection(db,"offerWalls"),renderOfferWalls,error=>{console.error("Offer walls listener error:",error);window.splashDone&&window.splashDone("walls");const host=document.getElementById("offersList");host.replaceChildren();const msg=document.createElement("div");msg.className="empty-offers";msg.textContent="Could not load offer walls. Please check your connection or Firebase rules.";host.appendChild(msg)});
 
 /* ---- sign in / create account ---- */

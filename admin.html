@@ -554,6 +554,44 @@ html #userList .item.fx-user{grid-template-columns:170px 1fr;width:100%;box-sizi
 .fx-user>.fx-uid{color:#9db3ee!important;font-size:13px}
 .fx-btnrow .btn:not(.danger){background:linear-gradient(180deg,#1f6bff,#0b3fd0)!important}
 .fx-stbox>.user-sub{order:2}.fx-stbox>.user-geo:not(.user-ip){order:3}.fx-stbox>.fx-st:last-child:not(.user-ip){order:4}.fx-stbox>.user-ip{order:5}
+
+/* wall-shape picker */
+.shape-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shape-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:16px;border:2px solid #2b8bff66;background:#0a1a55;color:#fff;font-weight:800;cursor:pointer}
+.shape-grid button span{font-size:38px}.shape-grid button.on{border-color:#ffd75a;box-shadow:0 0 18px #ffb800aa;background:linear-gradient(160deg,#16307a,#0a1a55)}
+/* ===== monitor room — command-center layout (desktop) ===== */
+.wr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.wr-st{border-radius:18px;padding:12px 14px;border:2px solid var(--k);background:linear-gradient(160deg,color-mix(in srgb,var(--k) 38%,#050b2a),#050b2a);box-shadow:0 0 20px color-mix(in srgb,var(--k) 55%,transparent);display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;color:#fff;overflow:hidden}
+.wr-st b{font-size:32px;line-height:1}.wr-st small{color:#dbe6ff;font-size:14px;font-weight:800}.wr-st em{font-style:normal;font-size:12px;color:#7dffb0}.wr-st .ic{font-size:36px;grid-row:1/span 2;grid-column:2}
+.wr-st svg{grid-column:1/-1;width:100%;height:34px}
+.wr-mid{display:grid;grid-template-columns:1fr 300px;gap:12px}
+.wr-log,.wr-side{border:2px solid #2b8bff;border-radius:18px;background:linear-gradient(160deg,#0a1f63d9,#06113fe6);box-shadow:0 0 22px #1e7bff66;padding:12px;min-width:0}
+.wr-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.wr-tabs button{padding:9px 14px;border-radius:12px;border:1.5px solid #4d86ff88;background:#0a1a55;color:#cfe0ff;font-weight:800;cursor:pointer}.wr-tabs button.on{background:linear-gradient(180deg,#1f6bff,#0b3fd0);color:#fff;border-color:#6fd3ff;box-shadow:0 0 14px #1e7bff}
+.wr-log{container-type:inline-size}
+.wr-row{display:grid;grid-template-columns:44px minmax(120px,1fr) 96px 86px;grid-template-areas:"av id sc btn" "why why why dt";gap:6px 10px;align-items:center;padding:9px 10px;border-radius:14px;background:#06113f;border:1px solid #2b8bff44;margin-bottom:8px;color:#fff}
+.wr-row .av{grid-area:av;font-size:30px;text-align:center}.wr-row .id{grid-area:id}.wr-row .sc{grid-area:sc}.wr-row .why{grid-area:why}.wr-row .dt{grid-area:dt}.wr-row>button{grid-area:btn}
+@container (min-width:720px){.wr-row{grid-template-columns:44px 170px 100px 1fr 120px 80px;grid-template-areas:"av id sc why dt btn"}}
+.wr-row .av{.wr-row .id{font-weight:900;direction:ltr;text-align:right}.wr-row .id small{display:block;color:#8fa6e6;font-weight:400}
+.wr-row .sc{background:#3a2a05;border:1px solid #ffc93c;color:#ffd75a;border-radius:10px;padding:5px 8px;text-align:center;font-weight:800;font-size:13px}
+.wr-row .why{color:#ff6b7d;font-size:13px;line-height:1.5}.wr-row .dt{color:#bcd0ff;font-size:12px;direction:ltr;text-align:center;white-space:nowrap}
+.wr-row button{padding:9px 6px;border-radius:12px;border:1.5px solid #6fd3ff;background:linear-gradient(180deg,#1f6bff,#0b3fd0);color:#fff;font-weight:800;cursor:pointer}
+.wr-pager{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}.wr-pager button{min-width:34px;padding:6px 8px;border-radius:10px;border:1.5px solid #4d86ff88;background:#0a1a55;color:#fff;cursor:pointer}.wr-pager button.on{background:#1f6bff;border-color:#6fd3ff}.wr-pager span{color:#8fa6e6;font-size:12px;margin-inline-start:10px}
+.wr-side{text-align:center}.wr-sh{font-weight:900;color:#ffd75a;text-align:start;margin-bottom:6px}
+.wr-big{font-size:46px;font-weight:900;color:#ff4d6a;line-height:1;text-shadow:0 0 18px #ff4d6a88}.wr-cap{color:#ff9aa8;font-size:13px}.wr-lvl{color:#5cc8ff;font-weight:800;margin:6px 0}
+.wr-bar{height:8px;border-radius:8px;background:#ffffff1f;overflow:hidden}.wr-bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#35e08a,#ffd24a,#ff4d6a);border-radius:8px;transition:width .5s}
+#wrAct .a{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12px;color:#dbe6ff;padding:5px 0;border-bottom:1px solid #ffffff14;text-align:start}#wrAct .a i{width:9px;height:9px;border-radius:50%;flex:none}#wrAct .a time{color:#8fa6e6;direction:ltr}
+.wr-bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.wr-tile{display:flex;align-items:center;gap:12px;border:2px solid #2b8bff;border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,#0a1f63d9,#06113fe6);box-shadow:0 0 16px #1e7bff55;color:#fff}.wr-tile .ic{font-size:34px}.wr-tile small{display:block;color:#bcd0ff}.wr-tile b{color:#35e08a}.wr-tile b.bad{color:#ff6b7d}
+#wrRadar{width:130px;height:130px;margin:6px auto 8px}
+@media(max-width:899px){.wr-stats{grid-template-columns:1fr 1fr}.wr-mid{grid-template-columns:1fr}.wr-bottom{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){
+ main:has(#risk.show){max-width:1500px!important}
+ #risk.show{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:0 16px;align-items:start}
+ #risk>.back,#risk>.risk-hero{grid-column:1/-1}
+ #risk>#riskTabs{grid-column:2;grid-row:3;display:flex;flex-direction:column;gap:10px;position:sticky;top:10px}
+ #riskTabs .subtab{padding:16px 10px;font-size:16px;border-radius:16px;text-align:center}
+ #risk>.rview{grid-column:1;grid-row:3}
+}
 /* risk: radar */
 .fx-radar{position:relative;width:120px;height:120px;margin:6px auto 12px;border-radius:50%;border:2px solid #35e08a88;background:radial-gradient(circle,#0c3b2a 0,#041a12 70%);box-shadow:0 0 24px #35e08a66,inset 0 0 24px #35e08a33;overflow:hidden}
 .fx-radar:before,.fx-radar:after{content:"";position:absolute;inset:18%;border:1px solid #35e08a55;border-radius:50%}.fx-radar:after{inset:36%}
@@ -579,7 +617,7 @@ html #userList .item.fx-user{grid-template-columns:170px 1fr;width:100%;box-sizi
 </div>
 <section id="withdraw" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button><div class="fx-hero"><div class="fx-hi">💼</div><div><h2>طلبات السحب</h2><small>معلّقة · مدفوعة · مرفوضة</small></div></div><h2>طلبات السحب</h2><div class="tabs"><button class="tab active" onclick="withdrawTab('pending',this)">معلّقة</button><button class="tab" onclick="withdrawTab('paid',this)">مدفوعة</button><button class="tab" onclick="withdrawTab('rejected',this)">مرفوضة</button></div><div id="withdrawList"></div><p class="muted">لا تؤكد الدفع إلا بعد إرساله فعليًا. الرفض لا يعيد النقاط تلقائيًا.</p></section>
 <section id="users" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button><h2>المستخدمون</h2><label>البحث بـ publicId أو Firebase UID</label><input id="search" placeholder="معرّف المستخدم"><p id="userMsg" class="muted"></p><div id="userFilters" class="chips"></div><div id="userList"></div></section>
-<section id="methods" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button><h2>إعدادات تطبيق المستخدم</h2><div class="step" id="themeBox"><div class="step-h">🎨 سمات تطبيق المستخدم</div><p class="muted">اختر شكل تطبيق المستخدم بالكامل (ألوان ونقوش). يتحول تطبيق المسؤول تلقائيًا إلى عكسه: سمة ليلية ← تطبيقك نهاري، وسمة نهارية ← تطبيقك ليلي. «الكلاسيكي» هو الشكل الحالي بدون تغيير.</p><div class="theme-grid" id="themeGrid"></div><p id="themeMsg" class="muted"></p></div><h3>💰 طرق السحب</h3><button type="button" id="addMethodBtn" class="primary">＋ إضافة طريقة سحب</button><div class="form" id="methodForm"><button type="button" class="back" id="closeMethodSheet">✕ إغلاق</button><h3 id="methodTitle">إضافة طريقة سحب</h3><input id="methodId" type="hidden"><label>اسم طريقة السحب</label><input id="methodName" placeholder="Binance أو PayPal"><label>صورة الشعار (ارفعها من جهازك)</label><input id="methodLogoFile" type="file" accept="image/*"><img id="methodLogoPreview" class="logo-preview" hidden alt=""><label>أو رابط الصورة (اختياري)</label><input id="methodLogo" type="url" placeholder="https://..." dir="ltr"><h3>فئات السحب</h3><p class="muted">أدخل عدد النقاط والنص الذي سيظهر للمستخدم. صورة الشعار تبقى منفصلة.</p><p class="muted">لكل فئة ثلاث خانات: <b>النقاط</b> التي تُخصم، و<b>المبلغ</b> (مثل 0.25 أو 5) وهو نفسه النص الظاهر للمستخدم ونفسه المبلغ المستحق في طلبات السحب، و<b>العملة</b> (الافتراضي $ ويمكنك كتابة US أو غيره). لا يوجد حد لعدد الفئات: اضغط «＋ إضافة فئة» كما تشاء ثم احفظ.</p><div id="tierRows"></div><button type="button" id="addTier" class="btn">＋ إضافة فئة</button><label class="check"><input id="methodEnabled" type="checkbox" checked> مفعّلة</label><button id="saveMethod" class="primary">حفظ طريقة السحب والفئات</button><button id="cancelMethod" class="btn">إلغاء</button><p id="methodMsg" class="muted"></p></div><div id="methodList"></div></section>
+<section id="methods" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button><h2>إعدادات تطبيق المستخدم</h2><div class="step" id="themeBox"><div class="step-h">🎨 سمات تطبيق المستخدم</div><p class="muted">اختر شكل تطبيق المستخدم بالكامل (ألوان ونقوش). «الكلاسيكي» هو الشكل الحالي بدون تغيير. تصميم تطبيق المسؤول ثابت ولا يتغير مع السمة.</p><div class="theme-grid" id="themeGrid"></div><p id="themeMsg" class="muted"></p></div><div class="step" id="shapeBox"><div class="step-h">🎴 شكل بطاقات الجدران</div><p class="muted">اختر مرة واحدة فيتغير شكل كل الجدران في تطبيق المستخدم فورًا.</p><div class="shape-grid" id="shapeGrid"></div><p id="shapeMsg" class="muted"></p></div><h3>💰 طرق السحب</h3><button type="button" id="addMethodBtn" class="primary">＋ إضافة طريقة سحب</button><div class="form" id="methodForm"><button type="button" class="back" id="closeMethodSheet">✕ إغلاق</button><h3 id="methodTitle">إضافة طريقة سحب</h3><input id="methodId" type="hidden"><label>اسم طريقة السحب</label><input id="methodName" placeholder="Binance أو PayPal"><label>صورة الشعار (ارفعها من جهازك)</label><input id="methodLogoFile" type="file" accept="image/*"><img id="methodLogoPreview" class="logo-preview" hidden alt=""><label>أو رابط الصورة (اختياري)</label><input id="methodLogo" type="url" placeholder="https://..." dir="ltr"><h3>فئات السحب</h3><p class="muted">أدخل عدد النقاط والنص الذي سيظهر للمستخدم. صورة الشعار تبقى منفصلة.</p><p class="muted">لكل فئة ثلاث خانات: <b>النقاط</b> التي تُخصم، و<b>المبلغ</b> (مثل 0.25 أو 5) وهو نفسه النص الظاهر للمستخدم ونفسه المبلغ المستحق في طلبات السحب، و<b>العملة</b> (الافتراضي $ ويمكنك كتابة US أو غيره). لا يوجد حد لعدد الفئات: اضغط «＋ إضافة فئة» كما تشاء ثم احفظ.</p><div id="tierRows"></div><button type="button" id="addTier" class="btn">＋ إضافة فئة</button><label class="check"><input id="methodEnabled" type="checkbox" checked> مفعّلة</label><button id="saveMethod" class="primary">حفظ طريقة السحب والفئات</button><button id="cancelMethod" class="btn">إلغاء</button><p id="methodMsg" class="muted"></p></div><div id="methodList"></div></section>
 <section id="vip" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button>
 <div class="vip-hero"><div class="vip-crown">👑</div><div><h2>المميزون</h2><p>الحسابات · الفواتير · الفئات</p></div></div>
 <div class="vip-totals"><div><small>الحسابات</small><b id="vipTotAcc">0</b></div><div><small>مستحق للدفع</small><b id="vipTotUsd">$0.00</b></div><div><small>مدفوع</small><b id="vipTotPaid">$0.00</b></div></div>
@@ -591,6 +629,12 @@ html #userList .item.fx-user{grid-template-columns:170px 1fr;width:100%;box-sizi
 <div class="subtabs" id="riskTabs"><button type="button" class="subtab active" data-v="monitor" onclick="riskView('monitor')">🛰️ غرفة المراقبة</button><button type="button" class="subtab" data-v="control" onclick="riskView('control')">🎛️ غرفة التحكم</button><button type="button" class="subtab" data-v="settings" onclick="riskView('settings')">⚙️ إعدادات التطبيق</button></div>
 
 <div id="rv-monitor" class="rview">
+<div id="warRoom">
+<div class="wr-stats" id="wrStats"></div>
+<div class="wr-mid"><section class="wr-log"><div class="wr-tabs" id="wrTabs"><button type="button" data-t="risk" class="on">⚠ سجل الخطر التلقائي</button><button type="button" data-t="dev">🖥 الأجهزة المكررة</button><button type="button" data-t="ip">🌐 عناوين IP المكررة</button></div><div id="wrRows"></div><div class="wr-pager" id="wrPager"></div></section>
+<aside class="wr-side"><div class="wr-sh">تفاصيل المراقبة</div><div class="fx-radar" id="wrRadar"><i></i></div><div class="wr-big" id="wrBig">0</div><div class="wr-cap" id="wrCap">حسابات تحتاج مراجعة</div><div class="wr-lvl" id="wrLvl">—</div><div class="wr-bar"><u id="wrBarFill"></u></div><div class="wr-sh" style="margin-top:12px">📈 أحدث الأنشطة</div><div id="wrAct"></div></aside></div>
+<div class="wr-bottom" id="wrBottom"></div>
+</div>
 <div class="step" id="alertCenter"><div class="step-h">🔔 قائمة التنبيهات</div>
 <div class="fx-radar" id="fxRadar"><i></i></div><p id="fxRadarTxt" class="muted" style="text-align:center;margin-top:0">جارٍ المراقبة…</p>
 <button id="fxNotifyBtn" class="btn" type="button">🔔 تفعيل إشعارات الخطر على هذا الجهاز</button><p class="muted">عند ظهور خطر جديد يهتز الجهاز ويصدر صوتًا وإشعارًا (يعمل ما دام تطبيق المسؤول مفتوحًا أو في الخلفية).</p>
@@ -655,7 +699,7 @@ html #userList .item.fx-user{grid-template-columns:170px 1fr;width:100%;box-sizi
 <div class="form"><h3 id="wallTitle">إضافة جدار عروض</h3><input id="wallId" type="hidden">
 <div class="step"><div class="step-h"><span class="num">1</span>المزوّد</div><select id="wallProvider" style="width:100%;padding:12px;border:1px solid #d4dfeb;border-radius:9px;margin:7px 0 12px;font-size:15px"><option value="">اختر المزوّد</option></select><input id="wallCustomProvider" class="hidden" placeholder="اكتب اسم المزوّد (بالإنجليزية)"><div id="wallGuide" class="details-box hidden"></div></div>
 <div class="step"><div class="step-h"><span class="num">2</span>مفاتيح المزوّد</div><div id="wallKeys"></div><div id="secretGroup" class="hidden"><label id="secretLabel">المفتاح السري (Secret)</label><input id="wallSecret" type="password" autocomplete="off" dir="ltr" placeholder="الصق المفتاح السري من لوحة المزوّد"><p id="secretState" class="muted"></p></div><label>رابط الجدار (يُبنى تلقائيًا — يمكنك تعديله)</label><input id="wallUrl" type="url" dir="ltr" placeholder="https://..."><p class="muted">{uid} هو مكان معرّف المستخدم، ويستبدله التطبيق تلقائيًا.</p></div>
-<div class="step"><div class="step-h"><span class="num">3</span>الشكل</div><label>الاسم الظاهر للمستخدم</label><input id="wallName" placeholder="اسم الجدار"><label>وصف قصير (اختياري)</label><input id="wallDesc" placeholder="Complete offers and earn coins"><label>شكل بطاقة الجدار في تطبيق المستخدم</label><select id="wallShape"><option value="classic">🟦 عادي</option><option value="arcade">🕹️ ماكينة ألعاب (Arcade)</option><option value="tv">📺 تلفاز قديم (TV)</option><option value="hud">🧪 بطاقة HUD</option></select><label>شارة صغيرة (اختياري) مثل +30% BONUS أو HOT</label><input id="wallBadge" maxlength="18" dir="ltr" placeholder="+30% BONUS"><label>صورة الجدار (ارفعها من جهازك)</label><input id="wallLogoFile" type="file" accept="image/*"><img id="wallLogoPreview" class="logo-preview" hidden alt=""><label>أو رابط الصورة (اختياري)</label><input id="wallLogo" type="url" dir="ltr" placeholder="https://..."></div>
+<div class="step"><div class="step-h"><span class="num">3</span>الشكل</div><label>الاسم الظاهر للمستخدم</label><input id="wallName" placeholder="اسم الجدار"><label>وصف قصير (اختياري)</label><input id="wallDesc" placeholder="Complete offers and earn coins"><label>شارة صغيرة (اختياري) تظهر على البطاقة مثل +30% BONUS أو HOT</label><input id="wallBadge" maxlength="18" dir="ltr" placeholder="+30% BONUS"><label>صورة الجدار (ارفعها من جهازك)</label><input id="wallLogoFile" type="file" accept="image/*"><img id="wallLogoPreview" class="logo-preview" hidden alt=""><label>أو رابط الصورة (اختياري)</label><input id="wallLogo" type="url" dir="ltr" placeholder="https://..."></div>
 <div class="step"><div class="step-h"><span class="num">4</span>رابط Postback (ضعه في لوحة المزوّد)</div><div id="postbackBox" class="hidden"><div class="addr-box"><span id="postbackUrl"></span><button type="button" id="copyPostback" class="btn">📋 نسخ الرابط</button></div><p class="muted">ما يرسله المزوّد في amount يُضاف للمستخدم كنقاط مباشرة.</p></div><p id="pbHint" class="muted">اختر المزوّد ليظهر الرابط.</p>
 <details class="how"><summary>⚙️ إعدادات متقدمة (تُضبط تلقائيًا)</summary><label>طريقة التحقق</label><select id="wallVerify" style="width:100%;padding:12px;border:1px solid #d4dfeb;border-radius:9px;margin:7px 0 12px;font-size:15px"><option value="key">key — sig هو المفتاح السري نفسه</option><option value="md5">md5 — md5(txid-secret) مثل CPX</option><option value="sha256">sha256 — sha256(txid-secret)</option><option value="hmac">hmac — HMAC-SHA256(secret, uid|amount|txid)</option><option value="lootably">lootably — sha256(userID+ip+revenue+reward+secret)</option><option value="bitlabs">bitlabs — HMAC-SHA1 للرابط كاملًا</option><option value="tapjoy">tapjoy — verifier = md5(id:snuid:currency:secret)</option></select><label>متغير معرّف المستخدم</label><input id="wallMUid" dir="ltr"><label>متغير المبلغ (النقاط)</label><input id="wallMAmt" dir="ltr"><label>متغير رقم العملية</label><input id="wallMTx" dir="ltr"><div id="wallMSigRow"><label>متغير التوقيع</label><input id="wallMSig" dir="ltr"></div><button type="button" id="genSecret" class="btn">🎲 توليد مفتاح سري جديد (للمزوّدين بلا توقيع)</button></details></div>
 <div class="step"><div class="step-h"><span class="num">5</span>التفعيل</div><label class="check"><input id="wallEnabled" type="checkbox"> مفعّل (يظهر للمستخدمين)</label><button id="saveWall" class="primary">حفظ الجدار</button><button id="cancelWall" class="btn">إلغاء</button><p id="wallMsg" class="muted"></p></div></div><div id="wallList"></div></section>
@@ -1571,14 +1615,14 @@ async function markSavedSecret(wallId){const st=$('secretState');st.textContent=
 function editWall(w){
  $('wallId').value=w.id;setProviderUI(w.provider||'');savedSecret='';
  applyPreset(providerSelect.value&&providerSelect.value!=='Custom'?providerSelect.value:(providerSelect.value?'Custom':''),w.keys||{});
- $('wallShape').value=w.shape||'classic';$('wallBadge').value=w.badge||'';$('wallName').value=w.name||'';lastAutoName=w.provider||'';$('wallDesc').value=w.description||'';setWallImage(w.logo||'');
+ $('wallBadge').value=w.badge||'';$('wallName').value=w.name||'';lastAutoName=w.provider||'';$('wallDesc').value=w.description||'';setWallImage(w.logo||'');
  $('wallUrl').value=typeof w.url==='string'?w.url:'';urlManual=true;
  if(['key','md5','sha256','hmac','tapjoy'].includes(w.verify))$('wallVerify').value=w.verify;
  if(w.macros)setMacros(w.macros);
  $('wallSecret').value='';$('wallEnabled').checked=!!w.enabled;$('wallTitle').textContent='تعديل جدار عروض';$('wallMsg').textContent='';
  updatePostbackBox();markSavedSecret(w.id);$('wallTitle').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function resetWall(){['wallId','wallName','wallUrl','wallDesc','wallSecret','wallBadge'].forEach(x=>$(x).value='');$('wallShape').value='classic';setWallImage('');setProviderUI('');$('wallEnabled').checked=false;$('wallTitle').textContent='إضافة جدار عروض';$('wallMsg').textContent='';$('secretState').textContent='';newWallId();savedSecret='';lastAutoName='';urlManual=false;$('wallSecret').type='password';$('wallVerify').value='key';setMacros(GEN_MAC);renderKeyInputs('',null);showGuide('');updatePostbackBox()}
+function resetWall(){['wallId','wallName','wallUrl','wallDesc','wallSecret','wallBadge'].forEach(x=>$(x).value='');setWallImage('');setProviderUI('');$('wallEnabled').checked=false;$('wallTitle').textContent='إضافة جدار عروض';$('wallMsg').textContent='';$('secretState').textContent='';newWallId();savedSecret='';lastAutoName='';urlManual=false;$('wallSecret').type='password';$('wallVerify').value='key';setMacros(GEN_MAC);renderKeyInputs('',null);showGuide('');updatePostbackBox()}
 $('cancelWall').onclick=resetWall;
 $('copyPostback').onclick=()=>copyText($('postbackUrl').textContent,$('copyPostback'));
 $('genSecret').onclick=()=>{$('wallSecret').type='text';$('wallSecret').value=randomSecret();updatePostbackBox();$('wallMsg').textContent='تم توليد مفتاح جديد — احفظ الجدار ثم حدّث رابط Postback في لوحة المزوّد.';$('wallMsg').className='muted'};
@@ -1596,7 +1640,7 @@ $('saveWall').onclick=async()=>{
  const name=$('wallName').value.trim()||provider,url=validUrl($('wallUrl').value.trim()),lr=$('wallLogo').value.trim(),logo=wallImg||validUrl(lr),verify=$('wallVerify').value;
  if(!url||!/^https:\/\//i.test(url))return msg('رابط الجدار غير صحيح (يجب أن يبدأ بـ https).','error');
  if(lr&&!logo)return msg('رابط الصورة غير صالح.','error');
- const data={name,url,provider,description:$('wallDesc').value.trim(),rate:1,verify,keys,macros:readMacros(),integrationType:'postback',shape:$('wallShape').value,badge:$('wallBadge').value.trim().slice(0,18),enabled:$('wallEnabled').checked,updatedAt:serverTimestamp()};
+ const data={name,url,provider,description:$('wallDesc').value.trim(),rate:1,verify,keys,macros:readMacros(),integrationType:'postback',badge:$('wallBadge').value.trim().slice(0,18),enabled:$('wallEnabled').checked,updatedAt:serverTimestamp()};
  if(logo)data.logo=logo;
  try{
   let savedId=id||pendingWallId;
@@ -1626,7 +1670,7 @@ const steps=[...form.querySelectorAll(':scope>.step')];if(steps.length<5)return;
 const INFO=[
  ['اختر المزوّد','<b>ما هذه الخطوة؟</b> المزوّد هو الشركة التي توفّر لك جدار العروض (مثل CPX وTapjoy وBitLabs وLootably…).<ol><li>أنشئ حسابًا كناشر (Publisher) في موقع المزوّد وأضف تطبيقًا جديدًا هناك.</li><li>اختر هنا اسم المزوّد من القائمة، وسيجهّز التطبيق تلقائيًا الرابط ونوع التحقق وأسماء المتغيرات.</li><li>إن لم تجده في القائمة اختر «Custom» واكتب اسمه.</li></ol>'],
  ['مفاتيح المزوّد','<b>ما هذه الخطوة؟</b> المفاتيح هي بيانات تعطيك إياها لوحة المزوّد بعد إنشاء التطبيق.<ol><li>انسخ <b>App ID</b> (أو Publisher/Placement ID) والصقه في الحقل الظاهر.</li><li>انسخ <b>Secret Key</b> (المفتاح السري) والصقه في خانته؛ يُحفظ في الخادم ولا يراه المستخدمون.</li><li>رابط الجدار يُبنى لك تلقائيًا ويمكنك تعديله عند الحاجة.</li></ol>إن لم يعطك المزوّد مفتاحًا سريًا استخدم زر التوليد في الإعدادات المتقدمة بالخطوة 4.'],
- ['شكل الجدار','<b>ما هذه الخطوة؟</b> هنا تحدد كيف يظهر الجدار للمستخدم داخل التطبيق.<ol><li><b>الاسم الظاهر</b>: بالإنجليزية يفضّل، مثل CPX.</li><li><b>شكل البطاقة</b>: عادي، ماكينة ألعاب، تلفاز قديم أو HUD، مع شارة اختيارية.</li><li><b>الوصف</b> القصير (اختياري).</li><li><b>الصورة</b>: ارفع شعار الجدار من جهازك أو ضع رابط صورة.</li></ol>'],
+ ['شكل الجدار','<b>ما هذه الخطوة؟</b> هنا تحدد كيف يظهر الجدار للمستخدم داخل التطبيق.<ol><li><b>الاسم الظاهر</b>: بالإنجليزية يفضّل، مثل CPX.</li><li><b>شارة</b> صغيرة اختيارية فوق البطاقة. (شكل كل البطاقات يُختار من «إعدادات تطبيق المستخدم» تحت السمات.)</li><li><b>الوصف</b> القصير (اختياري).</li><li><b>الصورة</b>: ارفع شعار الجدار من جهازك أو ضع رابط صورة.</li></ol>'],
  ['رابط Postback','<b>ما هذه الخطوة؟</b> Postback هو الرابط الذي يستدعيه المزوّد عند إكمال المستخدم عرضًا ليصل الرصيد تلقائيًا.<ol><li>اضغط «نسخ الرابط».</li><li>افتح لوحة المزوّد وابحث عن <b>Postback / Callback URL</b> والصق الرابط هناك.</li><li>لا تغيّر أسماء المتغيرات التي بين الأقواس.</li></ol>إن ظهر لاحقًا في السجل «invalid signature» فالمفتاح السري غير مطابق.'],
  ['التفعيل والحفظ','<b>آخر خطوة:</b> فعّل الجدار ليظهر للمستخدمين ثم اضغط «حفظ الجدار».<ul><li>افتح تطبيق المستخدم، ادخل الجدار وأكمل عرضًا بسيطًا.</li><li>تأكد أن النقاط وصلت للرصيد.</li></ul>'],
 ];
@@ -1651,6 +1695,7 @@ $('cancelWall').addEventListener('click',()=>go(0));
 /* alert center: duplicate-ID alerts, withdrawal hiding rule, radar, device notifications */
 let vipAlerts=[],wdhSet={enabled:false,offers:2},lastDanger=-1;
 function subExtra(){
+ unsubs.push(onSnapshot(doc(db,'settings','wallShape'),s=>{const d=s.exists()?s.data():{};window.__setShapeUI&&window.__setShapeUI(d.shape||'classic')},()=>{}));
 unsubs.push(onSnapshot(collection(db,'vipAlerts'),s=>{vipAlerts=s.docs.map(d=>({id:d.id,...d.data()}));renderAlertCenter()},()=>{}));
 unsubs.push(onSnapshot(doc(db,'settings','wdHide'),s=>{const d=s.exists()?s.data():{};wdhSet={enabled:d.enabled===true,offers:Number(d.offers)||2};if($('wdhOn')){$('wdhOn').checked=wdhSet.enabled;const o=wdhSet.offers;$('wdhSel').value=(o===2||o===4)?String(o):'0';$('wdhNum').value=(o===2||o===4)?'':o;$('wdhNum').classList.toggle('hidden',o===2||o===4)}renderAlertCenter()},()=>{}));
 }
@@ -1687,6 +1732,55 @@ if($('wdhSave'))$('wdhSave').onclick=async()=>{const v=$('wdhSel').value==='0'?M
  function paint(){document.querySelectorAll('#home .menu').forEach(b=>{const k=(b.className.match(/menu-(withdraw|users|points|methods|vip|walls|risk)/)||[])[1];if(!k)return;let st=b.querySelector('.fx-stats');if(!st){st=document.createElement('div');st.className='fx-stats';b.append(st);const g=document.createElement('span');g.className='fx-go';g.textContent=GO[k];b.append(g)}
    try{st.replaceChildren(...rows(k).map(([a,v])=>{const d=document.createElement('div');d.append(Object.assign(document.createElement('span'),{textContent:a}),Object.assign(document.createElement('b'),{textContent:v}));return d}))}catch(e){}})}
  paint();setInterval(paint,2500);
+})();
+
+/* global wall card shape (picked once, applies to every wall) */
+(function(){
+ const SH=[['classic','🟦','عادي'],['arcade','🕹️','ماكينة ألعاب'],['tv','📺','تلفاز قديم'],['hud','🧪','بطاقة HUD']];
+ const g=$('shapeGrid');if(!g)return;
+ window.__setShapeUI=cur=>{g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===cur))};
+ SH.forEach(([k,ic,nm])=>{const b=document.createElement('button');b.type='button';b.dataset.s=k;b.innerHTML='<span>'+ic+'</span>'+nm;b.onclick=async()=>{try{await setDoc(doc(db,'settings','wallShape'),{shape:k,updatedAt:serverTimestamp()},{merge:true});window.__setShapeUI(k);$('shapeMsg').textContent='✓ تم تطبيق الشكل على كل الجدران'}catch(e){$('shapeMsg').textContent='تعذّر الحفظ: '+e.message}};g.append(b)});
+ window.__setShapeUI('classic');
+})();
+/* monitor room command center */
+(function(){
+ const $$=id=>document.getElementById(id);if(!$$('warRoom'))return;
+ let tab='risk',page=0,cf={ok:null,ms:0},cfAt=0;
+ const num=v=>Number(v||0).toLocaleString('en-US');
+ const D=v=>{const t=tsMillis(v);return t?new Date(t):null};
+ const dayIdx=d=>Math.floor((Date.now()-d.getTime())/864e5);
+ function series(fn){const a=Array(7).fill(0);users.forEach(u=>{const r=fn(u);if(!r)return;const d=D(r);if(!d)return;const i=dayIdx(d);if(i>=0&&i<7)a[6-i]++});return a}
+ function seriesIp(){const sets=Array.from({length:7},()=>new Set());users.forEach(u=>{const d=D(u.lastActiveAt);if(!d)return;const i=dayIdx(d);const ip=userIp(u);if(ip&&i>=0&&i<7)sets[6-i].add(ip)});return sets.map(x=>x.size)}
+ function spark(a,c){const mx=Math.max(1,...a),pts=a.map((v,i)=>(i*(100/6)).toFixed(1)+','+(30-(v/mx)*26).toFixed(1)).join(' ');return '<svg viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linejoin="round"/></svg>'}
+ const ipSet=()=>new Set(users.map(userIp).filter(Boolean));
+ function groups(kind){const m=new Map();users.forEach(u=>{const k=kind==='dev'?(u.device&&u.device.fp):userIp(u);if(!k)return;(m.get(k)||m.set(k,[]).get(k)).push(u)});return [...m.entries()].filter(([,a])=>a.length>=2).sort((a,b)=>b[1].length-a[1].length)}
+ function rowsFor(){
+  if(tab==='risk'){const seen=new Set(),out=[];fraudList().forEach(x=>{seen.add(x.u.id);out.push({u:x.u,score:x.score,why:(x.items[0]?x.items[0].t+(x.items[1]?' · '+x.items[1].t:''):'مؤشرات احتيال'),dt:x.u.lastActiveAt})});users.filter(u=>u.banned&&/fraud|tamper|country/.test(String(u.banReason||''))).forEach(u=>{if(seen.has(u.id))return;out.push({u,score:fraudRank(u).score,why:'مرتبط بحساب محظور — '+banLabel(u),dt:u.bannedAt||u.lastActiveAt})});return out}
+  return groups(tab).map(([k,a])=>({u:a[0],score:a.length,why:(tab==='dev'?'نفس الجهاز على ':'نفس عنوان IP على ')+a.length+' حسابات'+(a.some(x=>x.banned)?' — مرتبط بحساب محظور':''),dt:a[0].lastActiveAt,extra:k}))}
+ function fmt(v){const d=D(v);return d?d.toLocaleDateString('en-GB')+'\n'+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—'}
+ function render(){
+  const panel=$$('risk');if(!panel||!panel.classList.contains('show')||$$('rv-monitor').classList.contains('hidden'))return;
+  const banned=users.filter(u=>u.banned).length,online=users.filter(isOnline).length;
+  const S=[['المحظورون',banned,'🚫','#ff3b52',series(u=>u.banned?u.bannedAt:null)],['المستخدمون الكلي',users.length,'👥','#a855ff',series(u=>u.createdAt)],['عناوين IP المختلفة',ipSet().size,'🌐','#22d27a',seriesIp()],['الأجهزة النشطة',online,'🖥️','#2d8cff',series(u=>u.lastActiveAt)]];
+  $$('wrStats').innerHTML=S.map(([t,v,ic,c,a])=>'<div class="wr-st" style="--k:'+c+'"><small>'+t+'</small><span class="ic">'+ic+'</span><b>'+num(v)+'</b><em>▲ +'+num(a[6])+' اليوم</em>'+spark(a,c)+'</div>').join('');
+  const rows=rowsFor(),per=5,pages=Math.max(1,Math.ceil(rows.length/per));if(page>=pages)page=pages-1;
+  const box=$$('wrRows');box.replaceChildren();
+  if(!rows.length)box.append(Object.assign(document.createElement('div'),{className:'empty',textContent:'✅ لا توجد سجلات في هذه القائمة.'}));
+  rows.slice(page*per,page*per+per).forEach(r=>{const d=document.createElement('div');d.className='wr-row';const u=r.u;d.innerHTML='<div class="av">'+(u.banned?'🛡️':'🤖')+'</div><div class="id">'+esc(u.publicId||u.id.slice(0,8))+'<small>ID: '+esc(u.id.slice(0,6))+'</small></div><div class="sc">⭐ '+r.score+' درجة</div><div class="why">'+esc(r.why)+'</div><div class="dt">'+esc(fmt(r.dt)).replace('\n','<br>')+'</div>';const b=document.createElement('button');b.textContent='👤 فتح';b.onclick=()=>goUser(u.id);d.append(b);box.append(d)});
+  const pg=$$('wrPager');pg.replaceChildren();const mk=(t,p,on)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.onclick=()=>{page=Math.max(0,Math.min(pages-1,p));render()};pg.append(b)};
+  mk('«',0);mk('‹',page-1);for(let i=0;i<Math.min(pages,6);i++)mk(String(i+1),i,i===page);mk('›',page+1);mk('»',pages-1);pg.append(Object.assign(document.createElement('span'),{textContent:'إجمالي السجلات: '+rows.length}));
+  const dn=dangerNow(),mx=fraudMax();$$('wrBig').textContent=num(dn);const lvl=dn>=5?'مخاطر مرتفعة':dn>0?'مخاطر متوسطة':'لا مخاطر';$$('wrLvl').textContent=lvl;$$('wrLvl').style.color=dn>=5?'#ff6b7d':dn>0?'#ffd24a':'#35e08a';$$('wrBarFill').style.width=Math.min(100,dn*12)+'%';$$('wrRadar').classList.toggle('alert',dn>0);
+  const ev=[];users.forEach(u=>{if(u.banned&&u.bannedAt)ev.push([D(u.bannedAt),'حساب محظور: '+(u.publicId||''),'#ff3b52'])});vipAlerts.forEach(a=>{const d=D(a.createdAt);if(d)ev.push([d,'تكرار أي دي: '+(a.name||''),'#ffd24a'])});fraudList().slice(0,6).forEach(x=>{const d=D(x.u.lastActiveAt);if(d)ev.push([d,'نشاط مشبوه: '+(x.u.publicId||''),'#2d8cff'])});
+  ev.sort((a,b)=>b[0]-a[0]);$$('wrAct').innerHTML=ev.slice(0,4).map(([d,t,c])=>'<div class="a"><i style="background:'+c+'"></i><span>'+esc(t)+'</span><time>'+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</time></div>').join('')||'<div class="a"><span>لا أنشطة حديثة</span></div>';
+  const act24=users.filter(u=>{const d=D(u.lastActiveAt);return d&&Date.now()-d<864e5}).length,rate=users.length?Math.round(act24/users.length*100):0;
+  const T=[['🛡️','حالة النظام',dn?'يحتاج مراجعة':'سليم',dn>0],['☁️','اتصال Cloudflare',cf.ok===null?'جارٍ الفحص…':cf.ok?'ممتاز · '+cf.ms+'ms':'غير متصل',cf.ok===false],['🗄️','اتصال Firebase',users.length||navigator.onLine?'ممتاز':'غير متصل',false],['📈','معدل النشاط (24 ساعة)',rate+'%',false]];
+  $$('wrBottom').innerHTML=T.map(([ic,t,v,bad])=>'<div class="wr-tile"><span class="ic">'+ic+'</span><div><small>'+t+'</small><b class="'+(bad?'bad':'')+'">'+esc(String(v))+'</b></div></div>').join('');
+  if(Date.now()-cfAt>60000){cfAt=Date.now();const t0=performance.now();fetch('/api/health',{cache:'no-store'}).then(r=>r.json()).then(j=>{cf={ok:!!(j&&j.ok),ms:Math.round(performance.now()-t0)}}).catch(()=>{cf={ok:false,ms:0}})}
+ }
+ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ $$('wrTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;page=0;$$('wrTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()});
+ setInterval(()=>{try{render()}catch(e){}},3000);setTimeout(()=>{try{render()}catch(e){}},600);
+ window.__wrRender=render;
 })();
 </script></body></html>
 
