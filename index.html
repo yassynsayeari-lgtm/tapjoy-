@@ -220,6 +220,31 @@ html[data-theme="royal"] .banner,html[data-theme="skygold"] .banner,html[data-th
 html[data-theme="neon"] .banner,html[data-theme="neon"] .offer{box-shadow:0 0 22px #18e8ff66}
 html[data-theme="aurora"] .banner{box-shadow:0 0 26px #7dffd066}
 html[data-theme="royal"] .offer,html[data-theme="skygold"] .offer,html[data-theme="ruby"] .offer{border:2px solid var(--cardb)!important;box-shadow:0 0 18px #ffc93c44}
+
+/* wall card shapes (fixed look, independent of the theme) */
+.offer[class*="shape-"]{background:linear-gradient(180deg,#101a33,#0a1124)!important;border:1.5px solid #2c3f6b!important;color:#e6eeff;padding:10px!important;box-shadow:0 10px 26px #0008!important;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sh-badge{text-align:center;font:800 13px/1 ui-monospace,monospace;letter-spacing:.5px;color:#b69cff;background:#2a2150;border:1px solid #5a47a8;border-radius:8px;padding:8px 6px}
+.sh-screen{background:#05070f;border:2px solid #25324f;border-radius:10px;min-height:76px;display:grid;place-items:center;padding:8px;overflow:hidden}
+.sh-screen img{max-width:100%;max-height:60px;object-fit:contain}.sh-fb{color:#fff;font-size:18px}
+.sh-btn{border:1px solid #33456f;background:#0b1430;color:#dbe7ff;font:700 12px ui-monospace,monospace;letter-spacing:1.5px;padding:11px 6px;border-radius:8px;cursor:pointer;text-transform:uppercase}.sh-btn:disabled{opacity:.5}
+.shape-arcade .sh-cab{background:linear-gradient(180deg,#16213f,#0a1226);border:2px solid #2b3d66;border-radius:14px 14px 8px 8px;padding:10px;display:flex;flex-direction:column;gap:8px;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%,0 8%)}
+.shape-arcade .sh-ctrl{display:flex;gap:10px;align-items:center;justify-content:center;background:#0b1430;border-radius:8px;padding:8px}
+.sh-joy{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7aa0,#a01545);box-shadow:0 8px 0 -4px #6a7aa8;margin-inline-end:auto}
+.sh-b1,.sh-b2,.sh-b3{width:12px;height:7px;border-radius:50%}.sh-b1{background:#ff5d6c}.sh-b2{background:#38c8ff}.sh-b3{background:#ffbf2f}
+.shape-tv .sh-tv{display:flex;gap:8px;background:linear-gradient(180deg,#1c2b4d,#101a33);border:2px solid #3b4e7a;border-radius:16px;padding:10px}
+.shape-tv .sh-screen{flex:1;border-radius:18px;background:linear-gradient(180deg,#0c2a30,#06141a);min-height:84px}
+.shape-tv .sh-side{width:22px;display:flex;flex-direction:column;gap:8px;align-items:center;padding-top:6px}.shape-tv .sh-side i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#8fb0e8,#4a6196)}.shape-tv .sh-side u{flex:1;width:14px;background:repeating-linear-gradient(0deg,#2b3d66 0 2px,transparent 2px 6px)}
+.shape-hud{border-radius:16px!important}.sh-hud-h{display:flex;justify-content:space-between;font:700 10px ui-monospace,monospace;color:#7fe7ff;background:#0b2230;border:1px solid #1f5b73;border-radius:6px;padding:5px 8px}.sh-hud-h b{color:#5cffd2}
+.sh-brk{position:relative;padding:0 10px}.sh-brk:before,.sh-brk:after{content:"[";position:absolute;left:0;top:50%;transform:translateY(-50%);color:#2c5f8f;font-size:34px}.sh-brk:after{content:"]";left:auto;right:0}
+.sh-rows{display:grid;gap:3px}.sh-rows div{display:flex;justify-content:space-between;font:700 10px ui-monospace,monospace;color:#6fb4c9}
+/* users linked by a referral code get their own look (fixed, independent of the theme) */
+body.ref-mode{background:linear-gradient(180deg,#041024,#07203a 55%,#041024)!important;color:#e8fbff}
+body.ref-mode header{background:linear-gradient(180deg,#06324a,#041a2a)!important;border-bottom:2px solid #18e0c8!important;box-shadow:0 0 24px #18e0c855}
+body.ref-mode .balance{background:#06283a!important;border:1.5px solid #18e0c8!important;color:#7dffe9!important;box-shadow:0 0 16px #18e0c855}
+body.ref-mode .brand span{color:#7dffe9!important}
+body.ref-mode .offer:not([class*="shape-"]){background:linear-gradient(180deg,#0a2a40,#061a2a)!important;border:1.5px solid #18e0c8!important;color:#e8fbff}
+body.ref-mode .offer:not([class*="shape-"]) h3,body.ref-mode .offer:not([class*="shape-"]) p{color:#e8fbff!important}
+body.ref-mode .earn{background:linear-gradient(180deg,#18e0c8,#0aa58f)!important;color:#022016!important}
 /* ---- sign in / create account (blue welcome style) ---- */
 #authGate{position:fixed;inset:0;z-index:9500;overflow:auto;background:linear-gradient(180deg,#2563eb 0%,#1e3a8a 55%,#0f172a 100%);color:#fff;font-family:Inter,system-ui,sans-serif}
 #authGate[hidden]{display:none}
@@ -465,6 +490,15 @@ function renderOfferWalls(snapshot){
  walls.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
  for(const wall of walls){
   const name=typeof wall.name==="string"&&wall.name.trim()?wall.name.trim():"Offer wall",url=typeof wall.url==="string"&&/^https:\/\/\S+$/i.test(wall.url)?wall.url:"",enabled=wall.enabled===true&&!!url,logo=isImg(wall.logo)?wall.logo:"";
+  const shape=["arcade","tv","hud"].includes(wall.shape)?wall.shape:"";
+  if(shape){const card=document.createElement("article");card.className="offer shape-"+shape;const bd=typeof wall.badge==="string"?wall.badge.trim().slice(0,18):"";
+   const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+   const scr=mk("div","sh-screen");if(logo){const im=document.createElement("img");im.alt=name;im.loading="lazy";im.src=logo;im.onerror=()=>{scr.replaceChildren(mk("b","sh-fb",name))};scr.append(im)}else scr.append(mk("b","sh-fb",name));
+   const btn=mk("button","sh-btn",enabled?(shape==="tv"?"WATCH NOW  ›":shape==="hud"?"START OFFERS":"VIEW OFFERS"):"UNAVAILABLE");btn.disabled=!enabled;btn.addEventListener("click",()=>openOffer(url,name,enabled,wall.id,logo));
+   if(shape==="arcade"){card.append(mk("div","sh-badge",bd||"PLAY"),(()=>{const c=mk("div","sh-cab");const ct=mk("div","sh-ctrl");ct.append(mk("i","sh-joy"),mk("i","sh-b1"),mk("i","sh-b2"),mk("i","sh-b3"));c.append(scr,ct,btn);return c})())}
+   else if(shape==="tv"){card.append(mk("div","sh-badge",bd||"TOP RATED"),(()=>{const t=mk("div","sh-tv");const side=mk("div","sh-side");side.append(mk("i"),mk("i"),mk("u"));t.append(scr,side);return t})(),btn)}
+   else{const hd=mk("div","sh-hud-h");hd.append(mk("span","","HUD"),mk("b","",bd||"READY"));const st=mk("div","sh-rows");[["STATUS",enabled?"READY":"OFFLINE"],["TYPE","OFFERS"]].forEach(r=>{const d=mk("div");d.append(mk("span","",r[0]),mk("span","",r[1]));st.append(d)});card.append(hd,(()=>{const w=mk("div","sh-brk");w.append(scr);return w})(),st,btn)}
+   host.appendChild(card);if(dots){const d=document.createElement("i"),idx=dots.children.length;d.onclick=()=>{const c=host.children[idx];c&&host.scrollTo({left:c.offsetLeft-host.offsetLeft-4,behavior:'smooth'})};dots.appendChild(d)}continue}
   const card=document.createElement("article");card.className="offer";
   const hero=document.createElement("div");hero.className="offer-hero";
   const letter=()=>{const f=document.createElement("span");f.className="hero-fallback";f.textContent=name.charAt(0).toUpperCase();hero.replaceChildren(f)};
@@ -581,9 +615,12 @@ $g('lgForgot').onclick=async()=>{const email=$g('lgEmail').value.trim(),m=$g('lg
 $g('agGoogle').onclick=async()=>{const m=$g('agMsg0');m.className='ag-msg';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(/popup-blocked|operation-not-supported|web-storage/.test(String(e.code))){try{await signInWithRedirect(auth,new GoogleAuthProvider());return}catch(e2){e=e2}}m.textContent=agErr(e)}};
 getRedirectResult(auth).catch(e=>{const t=agErr(e);if(t)$g('agMsg0').textContent=t});
 $g('signOutBtn').onclick=async()=>{try{if(stopUserListener)stopUserListener();await signOut(auth)}catch(e){}location.reload()};
+
+window.showEarned=()=>{const b=document.getElementById('balance'),d=window.__ud||{};if(!b||!d.referredBy)return;const v=Number(d.forwardedPoints||0).toLocaleString('en-US');if(b.textContent!==v)b.textContent=v};
+try{new MutationObserver(()=>window.showEarned&&window.showEarned()).observe(document.getElementById('balance'),{childList:true,characterData:true,subtree:true})}catch(e){}
 /* withdrawals are hidden for users linked by a referral code, and by the admin's "offers" rule */
 window.__wdh={enabled:false,offers:2};
-window.applyWdState=()=>{const d=window.__ud||{},h=window.__wdh;const ref=!!d.referredBy,hide=ref||(h.enabled&&Number(d.offerCount||0)>=Number(h.offers||2)&&d.wdAllow!==true);document.body.classList.toggle('nowd',hide);};
+window.applyWdState=()=>{const d=window.__ud||{},h=window.__wdh;const ref=!!d.referredBy,hide=ref||(h.enabled&&Number(d.offerCount||0)>=Number(h.offers||2)&&d.wdAllow!==true);document.body.classList.toggle('nowd',hide);document.body.classList.toggle('ref-mode',ref);if(ref)showEarned();};
 try{onSnapshot(doc(db,"settings","wdHide"),sn=>{const d=sn.exists()?sn.data():{};window.__wdh={enabled:d.enabled===true,offers:Number(d.offers)||2};window.applyWdState()},()=>{})}catch(e){}
 onAuthStateChanged(auth,async user=>{try{if(!user){currentYasjoyUser=null;await signInAnonymously(auth);return}if(user.isAnonymous){try{const sn=await getDoc(doc(db,'users',user.uid));if(sn.exists()&&sn.data().referredBy){window.showGate(false);currentYasjoyUser=user;await setupUser(user);return}}catch(e){}currentYasjoyUser=user;window.showGate(true);window.splashDone&&window.splashDone('user');return}window.showGate(false);currentYasjoyUser=user;await setupUser(user)}catch(error){console.error("Firebase account setup error:",error);document.getElementById("userId").textContent="Connection error — reload the page";document.getElementById("userIdNote").textContent="Could not connect. Check Anonymous Authentication and Firestore rules."}});
 </script>
