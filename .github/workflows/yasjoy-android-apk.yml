@@ -8,6 +8,7 @@ on:
     paths:
       - 'android/**'
       - '.github/workflows/yasjoy-android-apk.yml'
+      - '.well-known/**'
 
 permissions:
   contents: read
@@ -35,18 +36,21 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build installable test APK
+      - name: Build the three YASJOY APKs (user, admin, account)
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleUserRelease :app:assembleAdminRelease :app:assembleVipRelease
 
-      - name: Rename APK
+      - name: Collect APKs
         run: |
           mkdir -p output
-          cp android/app/build/outputs/apk/debug/app-debug.apk output/YASJOY-debug.apk
+          cp android/app/build/outputs/apk/user/release/*.apk output/YASJOY-User.apk
+          cp android/app/build/outputs/apk/admin/release/*.apk output/YASJOY-Admin.apk
+          cp android/app/build/outputs/apk/vip/release/*.apk output/YASJOY-Account.apk
+          ls -la output
 
-      - name: Upload YASJOY APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: YASJOY-APK-test
-          path: output/YASJOY-debug.apk
-          retention-days: 14
+          name: YASJOY-3-APKs
+          path: output/*.apk
+          retention-days: 30

@@ -1,0 +1,5 @@
+[
+  {"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.yasjoy.app","sha256_cert_fingerprints":["7E:E3:BC:54:C6:A8:3B:12:03:A0:43:84:5B:71:D9:C1:8D:B4:2D:B7:FD:33:3C:C2:46:AB:87:01:F2:9F:30:18"]}},
+  {"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.yasjoy.admin","sha256_cert_fingerprints":["7E:E3:BC:54:C6:A8:3B:12:03:A0:43:84:5B:71:D9:C1:8D:B4:2D:B7:FD:33:3C:C2:46:AB:87:01:F2:9F:30:18"]}},
+  {"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.yasjoy.account","sha256_cert_fingerprints":["7E:E3:BC:54:C6:A8:3B:12:03:A0:43:84:5B:71:D9:C1:8D:B4:2D:B7:FD:33:3C:C2:46:AB:87:01:F2:9F:30:18"]}}
+]
