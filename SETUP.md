@@ -25,3 +25,8 @@ The Account ID is generated automatically when a VIP signs in with Google and cr
 - `Enter Account ID` and `/api/acct/transfer` were removed.
 - Publish `firestore.rules` again (new `vipAlerts` rule).
 - Admin → الخطر → غرفة المراقبة → «قائمة التنبيهات»: duplicate-ID alerts (no ban), hide-withdrawal-after-N-offers rule, radar, device notifications.
+
+## v27
+- Admin home: deep-navy, two-column cards on phones (reference layout), footer status bar with version.
+- Monitor room on desktop (≥900px): full-screen command center (no scrolling). The alert center / AI report / duplicates / logs moved to the «📋 التنبيهات والتقارير» drawer.
+- Withdrawal lock per level: settings/wdHide { lockOn, lockMin }. The postback (functions/api/postback/[wall].js) sets users/{uid}.wdLockUntil after every credited level; the user app hides only the withdrawal methods until it expires. Not applied to VIP-account owners or referred users. Re-deploy the Cloudflare Functions for this to take effect.

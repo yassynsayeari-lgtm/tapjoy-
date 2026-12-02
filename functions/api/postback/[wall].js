@@ -15,6 +15,7 @@
 import { handler, text, HttpError, getDoc, getDocMeta, write, commit, isAlreadyExists, isMissing, mustCommit,
   md5Hex, sha256Hex, hmacSha256Hex, hmacSha1Hex, timingSafeEqual, isUid } from '../../_lib/fb.js';
 import { runGuard } from '../../_lib/guard.js';
+import { accountByUid } from '../../_lib/vip.js';
 
 const clean = (s) => String(s || '').trim();
 const MAX_POINTS = 5_000_000;
@@ -99,6 +100,14 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
   const ud = await getDoc(env, `users/${uid}`);
   let fwd = ud && /^\d{6,12}$/.test(String(ud.referredBy || '')) ? String(ud.referredBy) : '';
   if (fwd && !(await getDoc(env, `vipAccounts/${fwd}`))) fwd = '';
+  // «قفل السحب بعد كل مستوى»: بعد كل مكافأة تختفي طرق السحب عن المستخدم العادي لمدة N دقيقة (يحددها المسؤول). لا ينطبق على المميزين ولا المرتبطين بهم.
+  let lockUntil = 0;
+  try {
+    if (!fwd && !(ud && (ud.banned === true || ud.wdAllow === true))) {
+      const cfg = await getDoc(env, 'settings/wdHide'), mins = Number(cfg && cfg.lockMin);
+      if (cfg && cfg.lockOn === true && mins > 0 && mins <= 1440 && !(await accountByUid(env, uid))) lockUntil = Date.now() + Math.round(mins * 60000);
+    }
+  } catch (e) { console.error('wd lock check failed', e); }
   const txDoc = `offer_${wallId}_${txid.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 150)}`;
   const r = await commit(env, [
     write(env, `transactions/${txDoc}`, {
@@ -113,7 +122,7 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
          write(env, `vipAccounts/${fwd}`, { inc: [[['points'], coins]], ts: [['updatedAt']], exists: true }),
          write(env, `vipAccounts/${fwd}/members/${uid}`, { set: [[['uid'], uid], [['referred'], true]], inc: [[['total'], coins]], ts: [['lastAt']] }),
          write(env, `vipTransfers/fw_${txDoc}`.slice(0, 200), { set: [[['number'], fwd], [['uid'], uid], [['publicId'], 'YJ-' + uid.slice(0, 8).toUpperCase()], [['points'], coins], [['auto'], true]], ts: [['createdAt']], exists: false })]
-      : [write(env, `users/${uid}`, { inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true })]),
+      : [write(env, `users/${uid}`, { ...(lockUntil ? { set: [[['wdLockUntil'], lockUntil]] } : {}), inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true })]),
   ]);
   if (r.ok) {
     // فحص الحماية التلقائية بعد كل مكافأة (حتى لو المسؤول غير متصل)

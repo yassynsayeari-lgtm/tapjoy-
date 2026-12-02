@@ -1,2 +1,6 @@
 /acct-7k2m
   X-Robots-Tag: noindex, nofollow, noarchive
+/admin.html
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
