@@ -23,6 +23,17 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.webkit.JavascriptInterface;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -68,6 +79,9 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::nativeGoogle); }
+        }, "YasjoyNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -89,6 +103,31 @@ public class MainActivity extends Activity {
 
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
         if (bio && Build.VERSION.SDK_INT >= 28) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
+    }
+
+    private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
+
+    private void nativeGoogle() {
+        try {
+            GetSignInWithGoogleOption opt = new GetSignInWithGoogleOption.Builder("967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com").build();
+            GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
+            CredentialManager.create(this).getCredentialAsync(this, req, new CancellationSignal(), getMainExecutor(),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override public void onResult(GetCredentialResponse r) {
+                        Credential c = r.getCredential();
+                        if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                            String t = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData()).getIdToken();
+                            js("window.__nativeGoogle&&window.__nativeGoogle(" + JSONObject.quote(t) + ")");
+                        } else js("window.__nativeGoogleErr&&window.__nativeGoogleErr('Google sign-in is not available.')");
+                    }
+                    @Override public void onError(GetCredentialException e) {
+                        String m = e.getClass().getSimpleName().contains("Cancellation") ? "" : "Google sign-in failed (" + e.getType() + "). Use email and password.";
+                        js("window.__nativeGoogleErr&&window.__nativeGoogleErr(" + JSONObject.quote(m) + ")");
+                    }
+                });
+        } catch (Exception e) {
+            js("window.__nativeGoogleErr&&window.__nativeGoogleErr('Google sign-in failed.')");
+        }
     }
 
     private void askFingerprint() {

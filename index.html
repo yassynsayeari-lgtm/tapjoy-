@@ -400,7 +400,7 @@ refreshBalance();
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,serverTimestamp,collection,runTransaction,increment} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
-import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithCredential,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signInWithCredential,getRedirectResult,signOut} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyB45rvl6iTjsdiW3-Ka6jyqiFaJmrsUUwI",authDomain:"yasjoy.firebaseapp.com",projectId:"yasjoy",storageBucket:"yasjoy.firebasestorage.app",messagingSenderId:"967065409063",appId:"1:967065409063:web:4f7b882cc38f17ec8a2002"};
 const app=getApps().length?getApp():initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 try{onSnapshot(doc(db,"settings","appTheme"),snap=>{let t=snap.exists()&&typeof snap.data().theme==="string"?snap.data().theme:"classic";t=t;if(!/^[a-z]{3,12}$/.test(t))return;document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("yj_theme",t)}catch(e){}window.applyLogo&&window.applyLogo(t!=="classic"&&snap.exists()&&snap.data().mode==="dark")},()=>{})}catch(e){}
@@ -616,7 +616,8 @@ $g('lgBtn').onclick=async()=>{const email=$g('lgEmail').value.trim(),pw=$g('lgPa
  $g('lgBtn').disabled=true;m.textContent='Signing in…';m.className='ag-msg ok';
  try{await signInWithEmailAndPassword(auth,email,pw)}catch(e){m.className='ag-msg';m.textContent=agErr(e)}finally{$g('lgBtn').disabled=false}};
 $g('lgForgot').onclick=async()=>{const email=$g('lgEmail').value.trim(),m=$g('lgMsg');if(!/^\S+@\S+\.\S+$/.test(email)){m.className='ag-msg';m.textContent='Enter your email above first.';return}try{await sendPasswordResetEmail(auth,email);m.className='ag-msg ok';m.textContent='Password reset email sent.'}catch(e){m.className='ag-msg';m.textContent=agErr(e)}};
-$g('agGoogle').onclick=async()=>{const m=$g('agMsg0');m.className='ag-msg';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(/popup-blocked|operation-not-supported|web-storage/.test(String(e.code))){try{await signInWithRedirect(auth,new GoogleAuthProvider());return}catch(e2){e=e2}}m.textContent=agErr(e)}};
+window.__nativeGoogle=async t=>{const m=$g('agMsg0');try{await signInWithCredential(auth,GoogleAuthProvider.credential(t))}catch(e){m.className='ag-msg';m.textContent=agErr(e)}};window.__nativeGoogleErr=x=>{const m=$g('agMsg0');m.className='ag-msg';m.textContent=x||''};
+$g('agGoogle').onclick=async()=>{const m=$g('agMsg0');m.className='ag-msg';if(window.YasjoyNative&&window.YasjoyNative.googleSignIn){m.textContent='';window.YasjoyNative.googleSignIn();return}try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(/popup-blocked|operation-not-supported|web-storage/.test(String(e.code))){try{await signInWithRedirect(auth,new GoogleAuthProvider());return}catch(e2){e=e2}}m.textContent=agErr(e)}};
 getRedirectResult(auth).catch(e=>{const t=agErr(e);if(t)$g('agMsg0').textContent=t});
 $g('signOutBtn').onclick=async()=>{try{if(stopUserListener)stopUserListener();await signOut(auth)}catch(e){}location.reload()};
 

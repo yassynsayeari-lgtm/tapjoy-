@@ -216,7 +216,7 @@ html[data-skin="day"] .avatar{background-image:url(/icons/logo-sky.png)}
 
 <script type="module">
 import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,setPersistence,browserLocalPersistence,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signInWithCredential,getRedirectResult,setPersistence,browserLocalPersistence,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyB45rvl6iTjsdiW3-Ka6jyqiFaJmrsUUwI",authDomain:"yasjoy.firebaseapp.com",projectId:"yasjoy",storageBucket:"yasjoy.firebasestorage.app",messagingSenderId:"967065409063",appId:"1:967065409063:web:4f7b882cc38f17ec8a2002"};
 // A separate Firebase app instance (own session storage) so this app never shares or replaces the anonymous session of the user app.
 const app=(getApps().find(a=>a.name==='acct'))||initializeApp(firebaseConfig,'acct'),auth=getAuth(app);
@@ -297,8 +297,10 @@ const gErr=(e)=>{
  if(c==='auth/network-request-failed')return 'Check your internet connection and try again.';
  return 'Sign-in failed ('+(c||'error')+'). Try again, or open this page in Chrome.';
 };
+window.__nativeGoogle=async t=>{try{await signInWithCredential(auth,GoogleAuthProvider.credential(t));say('loginMsg','')}catch(e){say('loginMsg',gErr(e),'bad')}finally{$('gBtn').disabled=false}};window.__nativeGoogleErr=x=>{$('gBtn').disabled=false;say('loginMsg',x||'','bad')};
 $('gBtn').onclick=async()=>{
  const b=$('gBtn');b.disabled=true;say('loginMsg','Opening Google…');
+ if(window.YasjoyNative&&window.YasjoyNative.googleSignIn){window.YasjoyNative.googleSignIn();return}
  const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  try{await signInWithPopup(auth,p);say('loginMsg','')}
  catch(e){
