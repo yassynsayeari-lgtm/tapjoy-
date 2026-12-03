@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
@@ -9,8 +11,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName '2.0.1'
+        versionCode 4
+        versionName '3.0.0'
     }
 
     signingConfigs {
@@ -29,6 +31,11 @@ android {
             signingConfig signingConfigs.yasjoy
         }
     }
+
+    buildFeatures { compose true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    packaging { resources { excludes += '/META-INF/{AL2.0,LGPL2.1}' } }
 
     lint { checkReleaseBuilds false; abortOnError false }
 
@@ -56,4 +63,16 @@ android {
 }
 
 dependencies {
+    // native YASJOY user app (flavor "user" only)
+    userImplementation platform('androidx.compose:compose-bom:2024.10.01')
+    userImplementation 'androidx.compose.ui:ui'
+    userImplementation 'androidx.compose.foundation:foundation'
+    userImplementation 'androidx.compose.material3:material3'
+    userImplementation 'androidx.activity:activity-compose:1.9.3'
+    userImplementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    userImplementation platform('com.google.firebase:firebase-bom:33.5.1')
+    userImplementation 'com.google.firebase:firebase-auth'
+    userImplementation 'com.google.firebase:firebase-firestore'
+    userImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0'
+    userImplementation 'io.coil-kt:coil-compose:2.7.0'
 }
