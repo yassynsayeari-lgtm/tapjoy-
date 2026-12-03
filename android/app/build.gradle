@@ -38,19 +38,19 @@ android {
             dimension 'app'
             applicationId 'com.yasjoy.app'
             resValue 'string', 'app_name', 'YASJOY'
-            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/', barColor: '@color/yasjoy_blue', orient: 'portrait']
+            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/', barColor: '@color/yasjoy_blue', orient: 'portrait', bio: 'false']
         }
         admin {
             dimension 'app'
             applicationId 'com.yasjoy.admin'
             resValue 'string', 'app_name', 'YASJOY Admin'
-            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/admin.html', barColor: '@color/yasjoy_navy', orient: 'unspecified']
+            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/admin.html', barColor: '@color/yasjoy_navy', orient: 'unspecified', bio: 'true']
         }
         vip {
             dimension 'app'
             applicationId 'com.yasjoy.account'
             resValue 'string', 'app_name', 'YASJOY Account'
-            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/acct-7k2m.html', barColor: '@color/yasjoy_navy', orient: 'portrait']
+            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/acct-7k2m.html', barColor: '@color/yasjoy_navy', orient: 'portrait', bio: 'false']
         }
     }
 }

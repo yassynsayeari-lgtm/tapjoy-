@@ -9,6 +9,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.hardware.biometrics.BiometricPrompt;
+import android.hardware.biometrics.BiometricManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -23,6 +26,8 @@ import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private boolean bio = false, unlocked = false, asking = false;
+    private long stoppedAt = 0;
     private String startUrl = "https://tapjoy-elp.pages.dev/";
 
     @Override
@@ -31,6 +36,7 @@ public class MainActivity extends Activity {
         try {
             ApplicationInfo ai = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
             if (ai.metaData != null && ai.metaData.getString("startUrl") != null) startUrl = ai.metaData.getString("startUrl");
+            bio = "true".equals(ai.metaData.getString("bio"));
         } catch (Exception ignored) {}
         getWindow().setStatusBarColor(Color.parseColor("#031046"));
         getWindow().setNavigationBarColor(Color.parseColor("#031046"));
@@ -78,6 +84,32 @@ public class MainActivity extends Activity {
         });
 
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
+        if (bio && Build.VERSION.SDK_INT >= 28) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
+    }
+
+    private void askFingerprint() {
+        if (asking) return;
+        asking = true;
+        BiometricPrompt.Builder pb = new BiometricPrompt.Builder(this).setTitle("YASJOY Admin").setSubtitle("Fingerprint / device lock");
+        if (Build.VERSION.SDK_INT >= 30) pb.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        else pb.setNegativeButton("Cancel", getMainExecutor(), (d, w) -> { asking = false; finish(); });
+        pb.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { asking = false; unlocked = true; web.setVisibility(View.VISIBLE); }
+            @Override public void onAuthenticationError(int code, CharSequence msg) {
+                asking = false;
+                // no sensor / nothing enrolled: do not lock the admin out
+                if (code == 1 || code == 11 || code == 12 || code == 14) { unlocked = true; web.setVisibility(View.VISIBLE); }
+                else finish();
+            }
+        });
+    }
+
+    @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); }
+    @Override protected void onStart() {
+        super.onStart();
+        if (bio && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30000) {
+            unlocked = false; web.setVisibility(View.INVISIBLE); askFingerprint();
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); if (web != null) web.saveState(o); }
