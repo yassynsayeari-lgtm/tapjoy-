@@ -38,7 +38,7 @@ jobs:
 
       - name: Build the three YASJOY APKs (user, admin, account)
         working-directory: android
-        run: gradle --no-daemon :app:assembleUserRelease :app:assembleAdminRelease :app:assembleVipRelease
+        run: gradle --no-daemon :app:assembleUserRelease :app:assembleAdminRelease :app:assembleVipRelease :app:bundleUserRelease
 
       - name: Collect APKs
         run: |
@@ -46,13 +46,14 @@ jobs:
           cp android/app/build/outputs/apk/user/release/*.apk output/YASJOY-User.apk
           cp android/app/build/outputs/apk/admin/release/*.apk output/YASJOY-Admin.apk
           cp android/app/build/outputs/apk/vip/release/*.apk output/YASJOY-Account.apk
+          cp android/app/build/outputs/bundle/userRelease/*.aab output/YASJOY-User.aab
           ls -la output
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
           name: YASJOY-3-APKs
-          path: output/*.apk
+          path: output/*
           retention-days: 30
 
       - name: Publish APKs to the apks branch
@@ -61,8 +62,8 @@ jobs:
           git config user.email "actions@github.com"
           git checkout --orphan apks
           git rm -rf . -q || true
-          cp output/*.apk .
-          git add ./*.apk
+          cp output/*.apk output/*.aab .
+          git add ./*.apk ./*.aab
           git commit -q -m "YASJOY APKs for ${GITHUB_SHA}"
           git push -f origin apks
 
@@ -71,4 +72,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete apk-latest -y --cleanup-tag || true
-          gh release create apk-latest output/*.apk --title "YASJOY APKs" --notes "YASJOY-User.apk / YASJOY-Admin.apk / YASJOY-Account.apk" --target "${GITHUB_SHA}"
+          gh release create apk-latest output/*.apk output/*.aab --title "YASJOY APKs" --notes "YASJOY-User.apk / YASJOY-Admin.apk / YASJOY-Account.apk" --target "${GITHUB_SHA}"
