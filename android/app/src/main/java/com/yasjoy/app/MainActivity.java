@@ -37,12 +37,14 @@ public class MainActivity extends Activity {
             ApplicationInfo ai = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
             if (ai.metaData != null && ai.metaData.getString("startUrl") != null) startUrl = ai.metaData.getString("startUrl");
             bio = "true".equals(ai.metaData.getString("bio"));
+            if ("true".equals(ai.metaData.getString("secure"))) getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
         } catch (Exception ignored) {}
         getWindow().setStatusBarColor(Color.parseColor("#031046"));
         getWindow().setNavigationBarColor(Color.parseColor("#031046"));
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#031046"));
+        WebView.setWebContentsDebuggingEnabled(false);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -58,6 +60,8 @@ public class MainActivity extends Activity {
         st.setJavaScriptEnabled(true);
         st.setDomStorageEnabled(true);
         st.setDatabaseEnabled(true);
+        st.setAllowFileAccess(false);
+        st.setAllowContentAccess(false);
         st.setCacheMode(WebSettings.LOAD_DEFAULT);
         st.setMediaPlaybackRequiresUserGesture(false);
         st.setSupportMultipleWindows(false);

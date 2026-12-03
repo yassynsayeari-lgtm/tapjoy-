@@ -16,6 +16,7 @@
 
         <meta-data android:name="startUrl" android:value="${startUrl}" />
         <meta-data android:name="bio" android:value="${bio}" />
+        <meta-data android:name="secure" android:value="${secure}" />
 
         <activity
             android:name="com.yasjoy.app.MainActivity"

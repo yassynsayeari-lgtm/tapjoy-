@@ -11,8 +11,8 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 36
-        versionCode 4
-        versionName '3.0.0'
+        versionCode 5
+        versionName '3.0.1'
     }
 
     signingConfigs {
@@ -45,34 +45,22 @@ android {
             dimension 'app'
             applicationId 'com.yasjoy.app'
             resValue 'string', 'app_name', 'YASJOY'
-            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/', barColor: '@color/yasjoy_blue', orient: 'portrait', bio: 'false']
+            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/', barColor: '@color/yasjoy_blue', orient: 'portrait', bio: 'false', secure: 'false']
         }
         admin {
             dimension 'app'
             applicationId 'com.yasjoy.admin'
             resValue 'string', 'app_name', 'YASJOY Admin'
-            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/admin.html', barColor: '@color/yasjoy_navy', orient: 'unspecified', bio: 'true']
+            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/admin.html', barColor: '@color/yasjoy_navy', orient: 'unspecified', bio: 'true', secure: 'true']
         }
         vip {
             dimension 'app'
             applicationId 'com.yasjoy.account'
             resValue 'string', 'app_name', 'YASJOY Account'
-            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/acct-7k2m.html', barColor: '@color/yasjoy_navy', orient: 'portrait', bio: 'false']
+            manifestPlaceholders = [startUrl: 'https://tapjoy-elp.pages.dev/acct-7k2m.html', barColor: '@color/yasjoy_navy', orient: 'portrait', bio: 'false', secure: 'true']
         }
     }
 }
 
 dependencies {
-    // native YASJOY user app (flavor "user" only)
-    userImplementation platform('androidx.compose:compose-bom:2024.10.01')
-    userImplementation 'androidx.compose.ui:ui'
-    userImplementation 'androidx.compose.foundation:foundation'
-    userImplementation 'androidx.compose.material3:material3'
-    userImplementation 'androidx.activity:activity-compose:1.9.3'
-    userImplementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
-    userImplementation platform('com.google.firebase:firebase-bom:33.5.1')
-    userImplementation 'com.google.firebase:firebase-auth'
-    userImplementation 'com.google.firebase:firebase-firestore'
-    userImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0'
-    userImplementation 'io.coil-kt:coil-compose:2.7.0'
 }
