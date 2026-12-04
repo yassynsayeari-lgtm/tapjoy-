@@ -150,6 +150,21 @@ html[data-skin] .item,html[data-skin] .kv{color:#fff}
 html[data-skin] body{background-color:var(--bg)!important;background-image:none!important;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 html[data-skin] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 html[data-skin] .brand{color:var(--gold)}html[data-skin] .who span{color:#dbe7ff}
+
+/* header art from the reference screens */
+html[data-skin="day"]{--hl:url(/vip/day/h_logo.jpg);--hw:url(/vip/day/h_word.jpg);--hg:url(/vip/day/h_gear.jpg)}
+html[data-skin="night"]{--hl:url(/vip/night/h_logo.jpg);--hw:url(/vip/night/h_word.jpg);--hg:url(/vip/night/h_gear.jpg)}
+html[data-skin] #app .top{align-items:center;gap:10px;margin-bottom:10px}
+html[data-skin] #app .avatar{width:64px;height:72px;border-radius:0;background:var(--hl) center/contain no-repeat;box-shadow:none;border:0;color:transparent}
+html[data-skin="night"] #app .avatar{mix-blend-mode:screen}
+html[data-skin] #app .who b{height:42px;font-size:0;color:transparent;text-shadow:none;background:var(--hw) left center/contain no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);overflow:hidden}
+html[data-skin="night"] #app .who b{mix-blend-mode:screen}
+html[data-skin] #app .who span{font-size:15px;color:#fff;font-weight:600;letter-spacing:.2px;text-shadow:0 2px 6px #0008}
+html[data-skin] #app #refresh{width:54px;height:54px;border-radius:50%;font-size:0;color:transparent;background:var(--hg) center/cover no-repeat;box-shadow:0 4px 14px #0007}
+html[data-skin="night"] #app #refresh{mix-blend-mode:screen}
+html[data-skin] .numbox button{background:linear-gradient(180deg,#ffe27a,#f0a812);box-shadow:0 0 0 2px #fff6 inset,0 4px 12px #0007;border-radius:16px}
+html[data-skin="day"] .numbox{border-style:dashed}
+html[data-skin="day"] #app .who b,html[data-skin="day"] #app .avatar{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 80%,transparent),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 </style>
 </head>
 <body>
