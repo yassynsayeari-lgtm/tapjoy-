@@ -1251,6 +1251,7 @@ onAuthStateChanged(auth,async u=>{if(u)setTimeout(()=>window.__askPush&&window._
  }
  applyStaffUi();
  $('login').classList.add('hidden');$('app').classList.remove('hidden');checkServer();
+try{const N=window.YasjoyNative;if(N&&N.bioState&&N.bioState()!==u.uid){setTimeout(()=>{if(confirm('تفعيل الدخول ببصمتك لهذا الحساب؟ ستُطلب بصمتك عند كل فتح للتطبيق.'))N.enrollBio(u.uid)},800)}}catch(e){}
 subExtra();unsubs.push(onSnapshot(collection(db,'users'),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();renderWalls();renderStats();fraudTick()}));
 unsubs.push(onSnapshot(collection(db,'withdrawals'),s=>{withdrawals=s.docs.map(d=>({id:d.id,...d.data()}));renderWithdrawals();renderUsers();renderStats();fraudTick()},e=>{$('withdrawList').replaceChildren(el('div','تعذّر تحميل طلبات السحب: '+e.message,'error'));console.error('withdrawals listener error:',e)}));
 unsubs.push(onSnapshot(collection(db,'withdrawMethods'),s=>{methods=s.docs.map(d=>({id:d.id,...d.data()}));renderMethods();renderWithdrawals();renderStats()}));

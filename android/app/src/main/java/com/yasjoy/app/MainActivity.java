@@ -81,6 +81,9 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::nativeGoogle); }
+            @JavascriptInterface public String bioState() { return getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", ""); }
+            @JavascriptInterface public void enrollBio(String uid) { runOnUiThread(() -> enrollFingerprint(uid)); }
+            @JavascriptInterface public void clearBio() { getSharedPreferences("yj", MODE_PRIVATE).edit().remove("bioUid").apply(); }
             @JavascriptInterface public void pushToken() { runOnUiThread(MainActivity.this::sendPushToken); }
         }, "YasjoyNative");
         web.setWebChromeClient(new WebChromeClient());
@@ -103,7 +106,25 @@ public class MainActivity extends Activity {
         });
 
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
-        if (bio && Build.VERSION.SDK_INT >= 28) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
+        if (bio && Build.VERSION.SDK_INT >= 28 && enrolled()) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
+    }
+
+    private boolean enrolled() { return !getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", "").isEmpty(); }
+
+    /** First login on this phone: the person scans their fingerprint once; from then on the app asks for it on every open. */
+    private void enrollFingerprint(String uid) {
+        if (Build.VERSION.SDK_INT < 28 || asking || uid == null || uid.isEmpty()) return;
+        asking = true;
+        BiometricPrompt.Builder pb = new BiometricPrompt.Builder(this).setTitle("YASJOY Admin").setSubtitle("Add your fingerprint to unlock the app");
+        if (Build.VERSION.SDK_INT >= 30) pb.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        else pb.setNegativeButton("Cancel", getMainExecutor(), (d, w) -> { asking = false; });
+        pb.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
+                asking = false; unlocked = true;
+                getSharedPreferences("yj", MODE_PRIVATE).edit().putString("bioUid", uid).apply();
+            }
+            @Override public void onAuthenticationError(int code, CharSequence msg) { asking = false; }
+        });
     }
 
     /** Android 13+ notification permission, then FCM token -> window.__onPushToken(token). Silent no-op if Firebase is not configured. */
@@ -162,7 +183,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); }
     @Override protected void onStart() {
         super.onStart();
-        if (bio && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30000) {
+        if (bio && enrolled() && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30000) {
             unlocked = false; web.setVisibility(View.INVISIBLE); askFingerprint();
         }
     }
