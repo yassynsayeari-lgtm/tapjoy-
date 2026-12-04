@@ -1,0 +1,121 @@
+{
+  "project_info": {
+    "project_number": "967065409063",
+    "project_id": "yasjoy",
+    "storage_bucket": "yasjoy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:967065409063:android:becee23668ce21e98a2002",
+        "android_client_info": {
+          "package_name": "com.yasjoy.account"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "967065409063-fbq6v5eijuj6kql1j1btms02a85u3hlo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yasjoy.account",
+            "certificate_hash": "08c0a4d8aa9bb8cd72c5c7649d9c374f517edba7"
+          }
+        },
+        {
+          "client_id": "967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByrXREWC2Or1eosIZ1iL-KoxBkb3_ae2k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:967065409063:android:6faccba7e4ce03c58a2002",
+        "android_client_info": {
+          "package_name": "com.yasjoy.admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "967065409063-6rc9bqo2hf856ripu8b8p50vmhiu0fe1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yasjoy.admin",
+            "certificate_hash": "08c0a4d8aa9bb8cd72c5c7649d9c374f517edba7"
+          }
+        },
+        {
+          "client_id": "967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByrXREWC2Or1eosIZ1iL-KoxBkb3_ae2k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:967065409063:android:80b01219bcba5b778a2002",
+        "android_client_info": {
+          "package_name": "com.yasjoy.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "967065409063-qlqv2860gcbvob67oe8qhqj0jf14nrnu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yasjoy.app",
+            "certificate_hash": "08c0a4d8aa9bb8cd72c5c7649d9c374f517edba7"
+          }
+        },
+        {
+          "client_id": "967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByrXREWC2Or1eosIZ1iL-KoxBkb3_ae2k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967065409063-13i651tud345pe0jc36e7lhmmst5d254.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
