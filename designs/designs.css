@@ -50,7 +50,6 @@ html[data-design] #offerDots{display:block!important;margin:0!important;aspect-r
 html[data-design] #offerDots i{display:none!important}
 html[data-design] nav.bottom{left:50%!important;right:auto!important;transform:translateX(-50%);width:100%;max-width:560px;height:calc(var(--W)*.276);padding:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;background:var(--dz-bottom) bottom/100% auto no-repeat!important;display:flex}
 html[data-design] nav.bottom .nav{flex:1;opacity:0;height:100%}
-html[data-design] .panel{background:#fff;color:#12253a;border-radius:18px;margin:12px 3%}
 /* per-design corrections */
 html[data-design="obelisk"]{--dz-pill:#101010;--dz-pilltx:#fff}
 html[data-design="obelisk"] .balance{left:66.9%;width:30.5%;top:3%;height:66%}
@@ -63,3 +62,24 @@ html[data-design="black"] .dz-plt{color:#f5d27a}
 html[data-design="white"] .dz-card{--scr:#fbf7ec;--scrtx:#6b4a12;--rib:#fffdf6}
 html[data-design="white"] .dz-plt{color:#7a5410}
 html[data-design="cards"] .dz-plt,html[data-design="black"] .dz-plt,html[data-design="white"] .dz-plt{top:50%!important;height:18.5%!important;left:14%!important;width:76%!important}
+
+/* withdraw / profile pages follow the chosen design */
+html[data-design]{--pbg:#06134a;--ptx:#fff;--pmu:#a9c3ff;--pbd:#2b5cff;--pch:#0c2270;--pa1:#19b5fe;--pa2:#3a5cf0;--pon:#fff;--pgl:#1f6bff55}
+html[data-design="obelisk"],html[data-design="black"]{--pbg:#101010;--ptx:#f5d27a;--pmu:#bda15a;--pbd:#6b5316;--pch:#1b1710;--pa1:#f7d36a;--pa2:#b8860b;--pon:#1a1200;--pgl:#f5c54233}
+html[data-design="white"]{--pbg:#fffdf6;--ptx:#5a3d0c;--pmu:#8a6a2c;--pbd:#e3cf92;--pch:#fbf3dc;--pa1:#f0c24a;--pa2:#b8860b;--pon:#3b2600;--pgl:#e8b63a44}
+html[data-design] .page>.panel{background:var(--pbg)!important;color:var(--ptx)!important;border:1.5px solid var(--pbd);border-radius:22px;margin:14px 3%;box-shadow:0 8px 26px var(--pgl)!important}
+html[data-design] .panel h2,html[data-design] .panel h3,html[data-design] .panel label,html[data-design] .panel p,html[data-design] .panel strong{color:var(--ptx)!important}
+html[data-design] .panel .small,html[data-design] #wdLockNote{color:var(--pmu)!important}
+html[data-design] .coins-card{background:linear-gradient(120deg,var(--pa2),var(--pa1))!important;color:var(--pon)!important;border:1.5px solid var(--pbd);box-shadow:0 8px 22px var(--pgl)!important}
+html[data-design] .coins-card *{color:var(--pon)!important}
+html[data-design] .withdraw-method,html[data-design] .amount,html[data-design] .id-box,html[data-design] .social{background:var(--pch)!important;border:1.5px solid var(--pbd)!important;color:var(--ptx)!important}
+html[data-design] .withdraw-method *,html[data-design] .amount *,html[data-design] .social{color:var(--ptx)!important}
+html[data-design] .withdraw-method.selected,html[data-design] .amount.selected{border-color:var(--pa1)!important;box-shadow:0 0 0 2px var(--pa1) inset,0 0 16px var(--pgl)}
+html[data-design] .panel input,html[data-design] .panel select{background:var(--pch)!important;color:var(--ptx)!important;border:1.5px solid var(--pbd)!important}
+html[data-design] .panel input::placeholder{color:var(--pmu)}
+html[data-design] .panel .primary{background:linear-gradient(110deg,var(--pa1),var(--pa2))!important;color:var(--pon)!important;border:0!important}
+html[data-design] .panel #signOutBtn,html[data-design] .panel .primary[onclick*="showPage("]{background:var(--pch)!important;color:var(--ptx)!important;border:1.5px solid var(--pbd)!important}
+html[data-design] .panel hr{border-top-color:var(--pbd)!important}
+html[data-design] .panel .coins-card strong,html[data-design] .panel .coins-card .cc-label{color:var(--pon)!important}
+html[data-design] .panel .empty-offers{background:var(--pch)!important;color:var(--pmu)!important;border:1.5px dashed var(--pbd)!important}
+html[data-design] .panel .withdraw-method .method-fallback{background:var(--pbd)}
