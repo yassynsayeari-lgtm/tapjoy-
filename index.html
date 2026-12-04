@@ -404,11 +404,12 @@ import {getAuth,signInAnonymously,onAuthStateChanged,EmailAuthProvider,linkWithC
 const firebaseConfig={apiKey:"AIzaSyB45rvl6iTjsdiW3-Ka6jyqiFaJmrsUUwI",authDomain:"yasjoy.firebaseapp.com",projectId:"yasjoy",storageBucket:"yasjoy.firebasestorage.app",messagingSenderId:"967065409063",appId:"1:967065409063:web:4f7b882cc38f17ec8a2002"};
 const app=getApps().length?getApp():initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 try{onSnapshot(doc(db,"settings","appTheme"),snap=>{let t=snap.exists()&&typeof snap.data().theme==="string"?snap.data().theme:"classic";t=t;if(!/^[a-z]{3,12}$/.test(t))return;window.__theme=t;try{localStorage.setItem("yj_theme",t)}catch(e){}if(window.__design)return;document.documentElement.setAttribute("data-theme",t);window.applyLogo&&window.applyLogo(t!=="classic"&&snap.exists()&&snap.data().mode==="dark")},()=>{})}catch(e){}
-let currentYasjoyUser=null;
+window.__onPushToken=async t=>{try{const u=auth.currentUser;if(!u||!t)return;const idt=await u.getIdToken();await fetch('/api/push/register',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+idt},body:JSON.stringify({token:t,app:'user'})})}catch(e){}};window.__askPush=()=>{try{window.YasjoyNative&&window.YasjoyNative.pushToken&&window.YasjoyNative.pushToken()}catch(e){}};let currentYasjoyUser=null;
 const IMG_OK=/^(?:https:\/\/\S+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)$/i;
 const isImg=v=>typeof v==='string'&&IMG_OK.test(v);
 
 
+window.__pushPing=async()=>{try{const u=auth.currentUser;if(!u)return;const idt=await u.getIdToken();fetch('/api/push/event',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+idt},body:JSON.stringify({type:'withdraw'})}).catch(()=>{})}catch(e){}};
 window.getYasjoyUid=()=>currentYasjoyUser?currentYasjoyUser.uid:'';
 window.createYasjoyWithdrawal=async function(request){
  const user=currentYasjoyUser;if(!user)throw new Error('Your account is still connecting. Please try again.');
@@ -432,6 +433,7 @@ window.createYasjoyWithdrawal=async function(request){
   transaction.update(userRef,{balance:remainingBalance,lastWithdrawalId:withdrawalId});
   transaction.set(withdrawalRef,{uid:user.uid,publicId:'YJ-'+user.uid.slice(0,8).toUpperCase(),method:methodData.name,methodId:methodId,displayLabel:String(tier.displayLabel||''),coins:coins,walletAddress:walletAddress,status:'pending',createdAt:serverTimestamp()});
   transaction.set(transactionRef,{uid:user.uid,type:'withdrawal',coins:-coins,withdrawalId:withdrawalId,createdAt:serverTimestamp()});
+  window.__pushPing&&window.__pushPing();
   return {success:true,withdrawalId,deductedCoins:coins,remainingBalance,status:'pending'};
  });
 };
@@ -581,7 +583,7 @@ async function recordGeo(user,userRef,existing){
 }
 async function guardScan(user){try{const token=await user.getIdToken();await fetch('/api/guard/scan',{method:'POST',headers:{authorization:'Bearer '+token}})}catch(e){}}
 window.guardScanNow=()=>{if(currentYasjoyUser)guardScan(currentYasjoyUser)};
-async function setupUser(user){
+async function setupUser(user){setTimeout(()=>window.__askPush&&window.__askPush(),1500);
  const userRef=doc(db,"users",user.uid),snap=await getDoc(userRef),publicId="YJ-"+user.uid.slice(0,8).toUpperCase();
  if(!snap.exists())await setDoc(userRef,{uid:user.uid,publicId,balance:0,createdAt:serverTimestamp(),lastActiveAt:serverTimestamp()});else await updateDoc(userRef,{lastActiveAt:serverTimestamp(),publicId});
  recordGeo(user,userRef,snap.exists()?snap.data():null).then(()=>guardScan(user));
@@ -618,7 +620,7 @@ $g('crBtn').onclick=async()=>{const name=$g('crName').value.trim(),email=$g('crE
  $g('crBtn').disabled=true;m.textContent='Creating account…';m.className='ag-msg ok';
  try{let u;const cred=EmailAuthProvider.credential(email,pw);if(auth.currentUser&&auth.currentUser.isAnonymous)u=(await linkWithCredential(auth.currentUser,cred)).user;else u=(await createUserWithEmailAndPassword(auth,email,pw)).user;
   try{await updateProfile(u,{displayName:name})}catch(e){}
-  window.showGate(false);currentYasjoyUser=u;await setupUser(u);if(ref)await applyRef(ref)}
+  window.showGate(false);currentYasjoyUser=u;await setupUser(u);window.__askPush();if(ref)await applyRef(ref)}
  catch(e){m.className='ag-msg';m.textContent=agErr(e)}finally{$g('crBtn').disabled=false}};
 $g('lgBtn').onclick=async()=>{const email=$g('lgEmail').value.trim(),pw=$g('lgPass').value,m=$g('lgMsg');m.className='ag-msg';if(!email||!pw){m.textContent='Enter your email and password.';return}
  $g('lgBtn').disabled=true;m.textContent='Signing in…';m.className='ag-msg ok';

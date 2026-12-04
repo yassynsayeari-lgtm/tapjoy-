@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::nativeGoogle); }
+            @JavascriptInterface public void pushToken() { runOnUiThread(MainActivity.this::sendPushToken); }
         }, "YasjoyNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -103,6 +104,17 @@ public class MainActivity extends Activity {
 
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
         if (bio && Build.VERSION.SDK_INT >= 28) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
+    }
+
+    /** Android 13+ notification permission, then FCM token -> window.__onPushToken(token). Silent no-op if Firebase is not configured. */
+    private void sendPushToken() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
+                try { if (t.isSuccessful() && t.getResult() != null) js("window.__onPushToken&&window.__onPushToken(" + JSONObject.quote(t.getResult()) + ")"); } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
     }
 
     private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }

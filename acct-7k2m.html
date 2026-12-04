@@ -341,7 +341,7 @@ function tab(w){[['p','tabPoints','bPoints'],['y','tabPay','bPay'],['a','tabProf
 $('bPoints').onclick=()=>tab('p');$('bPay').onclick=()=>tab('y');$('bProf').onclick=()=>tab('a');
 $('paidOk').onclick=()=>{$('paid').classList.add('hidden');tab('y')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
-onAuthStateChanged(auth,u=>{user=(u&&!u.isAnonymous)?u:null;if(!user){clearInterval(timer);screen('login');return}load(false)});
+window.__onPushToken=async t=>{try{const u=auth.currentUser;if(!u||!t)return;const idt=await u.getIdToken();await fetch('/api/push/register',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+idt},body:JSON.stringify({token:t,app:'vip'})})}catch(e){}};window.__askPush=()=>{try{window.YasjoyNative&&window.YasjoyNative.pushToken&&window.YasjoyNative.pushToken()}catch(e){}};onAuthStateChanged(auth,u=>{user=(u&&!u.isAnonymous)?u:null;if(user)setTimeout(()=>window.__askPush(),1500);if(!user){clearInterval(timer);screen('login');return}load(false)});
 
 const skin=v=>{document.documentElement.setAttribute('data-skin',v);LS.set('acct_skin',v);$('skN').classList.toggle('on',v==='night');$('skD').classList.toggle('on',v==='day');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='day'?'#1d6ae0':'#030a22'};
 $('skN').onclick=()=>skin('night');$('skD').onclick=()=>skin('day');skin(document.documentElement.getAttribute('data-skin')==='day'?'day':'night');

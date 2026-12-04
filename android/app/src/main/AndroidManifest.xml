@@ -18,6 +18,10 @@
         <meta-data android:name="bio" android:value="${bio}" />
         <meta-data android:name="secure" android:value="${secure}" />
 
+        <service android:name="com.yasjoy.app.YjMessagingService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+
         <activity
             android:name="com.yasjoy.app.MainActivity"
             android:exported="true"
