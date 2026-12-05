@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
             @Override public void onPageStarted(WebView v, String url, Bitmap f) { super.onPageStarted(v, url, f); }
         });
 
-        { android.content.SharedPreferences sp = getSharedPreferences("yj", MODE_PRIVATE); long ls = sp.getLong("stopAt", 0), st = sp.getLong("startAt", 0); coldAway = (ls > st && ls > 0) ? System.currentTimeMillis() - ls : 0; }
+        { android.content.SharedPreferences sp = getSharedPreferences("yj", MODE_PRIVATE); long ls = sp.getLong("stopAt", 0), stt = sp.getLong("startAt", 0); coldAway = (ls > stt && ls > 0) ? System.currentTimeMillis() - ls : 0; }
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
         if (bio && Build.VERSION.SDK_INT >= 28 && enrolled()) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
     }
