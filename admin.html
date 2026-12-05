@@ -760,6 +760,27 @@ body.onhome .menu-risk .menu-copy strong{color:#2a1a00;text-shadow:none;font-siz
 body.onhome .menu-risk .mrow{color:#2a1a00}
 body.onhome .menu-risk .mrow b{color:#150d00}
 }
+
+/* ===== alerts & reports: its own look (crimson incident room) ===== */
+#rvMore #alertCenter{background:linear-gradient(170deg,#2a0612,#12030a)!important;border:2px solid #ff3b52!important;border-radius:18px;box-shadow:0 0 28px #ff3b5255,inset 0 0 30px #ff3b5214;color:#ffe9ec}
+#rvMore #alertCenter .step-h{color:#ff8a98;font-size:20px;letter-spacing:.3px}
+#rvMore #alertCenter .step-sub{color:#ffb3bd;border-top:1px dashed #ff3b5244;padding-top:10px}
+#rvMore #alertCenter .muted{color:#e7b4bb}
+#rvMore{background:#12030af7!important;border-right-color:#ff3b52!important}
+#rvMore .fx-radar{width:190px;height:190px;border-color:#ff3b5299;background:radial-gradient(circle,#3a0a14 0,#10030a 72%);box-shadow:0 0 30px #ff3b5266,inset 0 0 26px #ff3b5233}
+#rvMore .fx-radar:before,#rvMore .fx-radar:after{border-color:#ff3b5255}
+#rvMore .fx-radar i{background:conic-gradient(from 0deg,#ff3b52aa,#ff3b5200 28%)}
+#rvMore .fx-radar.calm{border-color:#35e08a88;background:radial-gradient(circle,#0c3b2a 0,#041a12 70%);box-shadow:0 0 24px #35e08a66}
+#rvMore .fx-radar.calm:before,#rvMore .fx-radar.calm:after{border-color:#35e08a55}
+#rvMore .fx-radar.calm i{background:conic-gradient(from 0deg,#35e08aaa,#35e08a00 28%)}
+#rvMore .fx-radar.alert{animation:rvPulse 1.1s ease-in-out infinite}
+@keyframes rvPulse{0%,100%{box-shadow:0 0 22px #ff3b5288,inset 0 0 22px #ff3b5233}50%{box-shadow:0 0 56px #ff3b52,inset 0 0 40px #ff3b5266}}
+#rvStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+#rvStats div{border:1px solid #ff3b5266;border-radius:12px;background:#1d0610;padding:8px 6px;text-align:center}
+#rvStats b{display:block;font-size:22px;color:#ff6577}
+#rvStats small{color:#f0b7bf;font-size:11px}
+#rvStats div.hot{background:#4a0b19;box-shadow:0 0 14px #ff3b5288}
+#rvMore .rrow{border-color:#ff3b5244!important;background:#1b050d!important;color:#ffe9ec!important}
 </style><script>try{var __m=localStorage.getItem("yj_admin_mode");if(__m)document.documentElement.setAttribute("data-mode",__m)}catch(e){}</script></head><body>
 <header><h1>YASJOY Admin Panel</h1><p>إدارة احترافية .. لحماية أكبر .. وتحكم أذكر</p></header><main>
 <section id="login" class="login"><h2>تسجيل دخول المسؤول</h2><label>البريد الإلكتروني</label><input id="email" type="email"><label>كلمة المرور</label><input id="password" type="password"><button id="loginBtn" class="primary">تسجيل الدخول</button><button id="forgotPw" type="button" class="btn" style="margin-top:8px;width:100%">نسيت كلمة المرور؟</button><p id="loginMsg" class="muted"></p></section>
@@ -796,7 +817,8 @@ body.onhome .menu-risk .mrow b{color:#150d00}
 <div class="wr-bottom" id="wrBottom"></div>
 </div>
 <div id="rvMore"><button type="button" class="btn wr-mclose" onclick="document.body.classList.remove('wr-more')">✕ إغلاق</button>
-<div class="step" id="alertCenter"><div class="step-h">🔔 قائمة التنبيهات</div>
+<div class="step" id="alertCenter"><div class="step-h">🚨 التنبيهات والتقارير</div>
+<div id="rvStats"><div id="rvS1"><b>0</b><small>تنبيهات خطر</small></div><div id="rvS2"><b>0</b><small>⚡ أنجزوا بسرعة</small></div><div id="rvS3"><b>0</b><small>🆔 تكرار أي دي</small></div></div>
 <div class="fx-radar" id="fxRadar"><i></i></div><p id="fxRadarTxt" class="muted" style="text-align:center;margin-top:0">جارٍ المراقبة…</p>
 <button id="fxNotifyBtn" class="btn" type="button">🔔 تفعيل إشعارات الخطر على هذا الجهاز</button><p class="muted">عند ظهور خطر جديد يهتز الجهاز ويصدر صوتًا وإشعارًا (يعمل ما دام تطبيق المسؤول مفتوحًا أو في الخلفية).</p>
 <div class="step-sub">🆔 تكرار الأي دي — تنبيه للمستخدم فقط (بدون حظر)</div>
@@ -1875,8 +1897,11 @@ function renderAlertCenter(){
  const hl=$('wdhList');if(hl){hl.replaceChildren();if(!wdhSet.enabled)hl.append(el('div','القاعدة متوقفة.','empty'));else{const hid=users.filter(u=>!u.referredBy&&(Number(u.offerCount)||0)>=wdhSet.offers).sort((a,b)=>(b.offerCount||0)-(a.offerCount||0)).slice(0,40);if(!hid.length)hl.append(el('div','لا أحد وصل الحد بعد.','empty'));hid.forEach(u=>{const r=el('div','','rrow'),allowed=u.wdAllow===true;r.append(el('b',(u.publicId||u.id)+' · '+(u.offerCount||0)+' عرض'),el('small',allowed?'السحب ظاهر له (استثناء)':'السحب مخفي عنه'));const b=el('button',allowed?'إخفاء السحب عنه':'إظهار السحب له','btn');b.type='button';b.onclick=async()=>{try{await updateDoc(doc(db,'users',u.id),{wdAllow:!allowed})}catch(e){alert(e.message)}};r.append(b);hl.append(r)})}}
  updateRadar();
 }
-function dangerNow(){let n=0;try{const mx=fraudMax();n=fraudList().filter(x=>x.score>=Math.ceil(mx/2)).length}catch(e){}return n+vipAlerts.filter(a=>!a.seen).length}
-function updateRadar(){const r=$('fxRadar');if(!r)return;const n=dangerNow();r.classList.toggle('alert',n>0);r.querySelectorAll('b').forEach(x=>x.remove());if(n>0){for(let i=0;i<Math.min(n,4);i++){const b=document.createElement('b');b.style.left=(20+Math.random()*60)+'%';b.style.top=(20+Math.random()*60)+'%';r.append(b)}}$('fxRadarTxt').textContent=n>0?('⚠ '+n+' تنبيه خطر يحتاج مراجعتك'):'✅ لا يوجد خطر الآن';return n}
+function fastUsers(){return users.filter(u=>u.wdHidden===true||u.banReason==='fast_levels')}
+function dangerNow(){let n=0;try{const mx=fraudMax();n=fraudList().filter(x=>x.score>=Math.ceil(mx/2)).length}catch(e){}return n+vipAlerts.filter(a=>!a.seen).length+fastUsers().length}
+function updateRadar(){const r=$('fxRadar');if(!r)return;const n=dangerNow(),f=fastUsers().length,d=vipAlerts.filter(a=>!a.seen).length;r.classList.toggle('alert',n>0);r.classList.toggle('calm',n===0);r.querySelectorAll('b').forEach(x=>x.remove());if(n>0){for(let i=0;i<Math.min(n,4);i++){const b=document.createElement('b');b.style.left=(20+Math.random()*60)+'%';b.style.top=(20+Math.random()*60)+'%';r.append(b)}}
+ const set=(id,v,hot)=>{const e=$(id);if(e){e.querySelector('b').textContent=v;e.classList.toggle('hot',!!hot)}};set('rvS1',n-f-d>0?n-f-d:0,n-f-d>0);set('rvS2',f,f>0);set('rvS3',d,d>0);
+ $('fxRadarTxt').textContent=f>0?('🔴 '+f+' مستخدم أنجز مستويات بسرعة — طُبِّق عليه الإجراء'):(n>0?('⚠ '+n+' تنبيه خطر يحتاج مراجعتك'):'✅ لا يوجد خطر الآن');return n}
 function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='square';o.frequency.value=880;g.gain.value=.12;o.start();setTimeout(()=>{o.frequency.value=660},180);setTimeout(()=>{o.stop();c.close()},420)}catch(e){}}
 function notifyDanger(n){try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}beep();try{if('Notification' in window&&Notification.permission==='granted'){const t='🚨 YASJOY — خطر',o={body:n+' تنبيه خطر جديد يحتاج مراجعتك',icon:'/icons/icon-192.png',tag:'yj-danger',renotify:true};if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>new Notification(t,o));else new Notification(t,o)}}catch(e){}}
 setInterval(()=>{const n=updateRadar();if(n===undefined)return;if(lastDanger>=0&&n>lastDanger)notifyDanger(n);lastDanger=n},15000);
