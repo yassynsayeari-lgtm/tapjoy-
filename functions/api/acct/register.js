@@ -1,7 +1,7 @@
 // POST /api/acct/register   (Authorization: Bearer <Google-signed-in Firebase ID token>)
 // body: {"name":"Ali","methodId":"personal|none|<category id>","walletNumber":"(not needed for Personal/None)","pin":"<6 digits chosen by the user>"}
 // Creates the VIP account automatically. The Account ID is generated here; the user only chooses a 6-digit PIN.
-import { handler, json, HttpError, readJson, commit, write, mustCommit, verifyIdToken, isAlreadyExists, queryEq } from '../../_lib/fb.js';
+import { handler, json, HttpError, readJson, commit, write, mustCommit, verifyIdToken, isAlreadyExists, queryEq, getDoc } from '../../_lib/fb.js';
 import { accountByUid, cleanPin6, cleanText, pickMethod, suspension } from '../../_lib/vip.js';
 
 const newNumber = () => {
@@ -24,13 +24,28 @@ export const onRequest = handler(async ({ request, env }) => {
     const sameDev = await queryEq(env, 'vipAccounts', 'deviceId', deviceId, 20);
     if (sameDev.some((x) => suspension(x.data) || x.data.bannedAt)) throw new HttpError(403, 'Registration is not available on this device');
   }
-  // repeated ID (e.g. the same Binance/PUBG ID on two accounts): the user is only told, nobody is banned
+  // repeated ID (e.g. the same Binance/PUBG ID on two accounts). Admin rule (settings/wdHide): on/off, how many accounts, notify only or hide withdraw methods.
   if (walletNumber) {
-    const dups = (await queryEq(env, 'vipAccounts', 'walletNumber', walletNumber, 20)).filter((x) => (x.data.methodId || '') === method.id && x.data.googleUid !== uid);
+    let rule = {};
+    try { rule = (await getDoc(env, 'settings/wdHide')) || {}; } catch (e) { /* defaults */ }
+    const dupOn = rule.dupOn !== false, dupMin = Math.max(2, Number(rule.dupMin) || 2), dupAct = rule.dupAction === 'hide' ? 'hide' : 'notify';
+    const dups = dupOn ? (await queryEq(env, 'vipAccounts', 'walletNumber', walletNumber, 20)).filter((x) => (x.data.methodId || '') === method.id && x.data.googleUid !== uid) : [];
     if (dups.length) {
+      const count = dups.length + 1;
+      const act = count >= dupMin ? dupAct : 'notify';
       try {
-        await commit(env, [write(env, `vipAlerts/${crypto.randomUUID()}`, { set: [[['type'], 'dup_id'], [['name'], name], [['email'], email], [['method'], method.name], [['walletNumber'], walletNumber], [['otherNumber'], dups[0].id], [['seen'], false]], ts: [['createdAt']], exists: false })]);
+        await commit(env, [write(env, `vipAlerts/${crypto.randomUUID()}`, { set: [[['type'], 'dup_id'], [['name'], name], [['email'], email], [['method'], method.name], [['walletNumber'], walletNumber], [['otherNumber'], dups[0].id], [['count'], count], [['action'], act], [['seen'], false]], ts: [['createdAt']], exists: false })]);
       } catch (e) { /* alert is best-effort */ }
+      if (act === 'hide') {
+        try {
+          const nowMs = Date.now(), ws = [];
+          for (const d of dups) {
+            const linked = await queryEq(env, 'users', 'referredBy', d.id, 200);
+            for (const u of linked) ws.push(write(env, `users/${u.id}`, { set: [[['wdHidden'], true], [['wdHiddenAt'], nowMs], [['wdReason'], 'dup_id']], exists: true }));
+          }
+          for (let i = 0; i < ws.length; i += 100) await commit(env, ws.slice(i, i + 100));
+        } catch (e) { console.error('dup hide failed', e); }
+      }
       throw new HttpError(409, 'You have repeated this ID. It is already used on another account.', { duplicate: true });
     }
   }
