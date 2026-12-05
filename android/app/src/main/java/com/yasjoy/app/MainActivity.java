@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::nativeGoogle); }
             @JavascriptInterface public String bioState() { return getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", ""); }
             @JavascriptInterface public void enrollBio(String uid) { runOnUiThread(() -> enrollFingerprint(uid)); }
+            @JavascriptInterface public void verifyBio() { runOnUiThread(MainActivity.this::verifyFingerprint); }
             @JavascriptInterface public void clearBio() { getSharedPreferences("yj", MODE_PRIVATE).edit().remove("bioUid").apply(); }
             @JavascriptInterface public void pushToken() { runOnUiThread(MainActivity.this::sendPushToken); }
         }, "YasjoyNative");
@@ -107,6 +108,19 @@ public class MainActivity extends Activity {
 
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
         if (bio && Build.VERSION.SDK_INT >= 28 && enrolled()) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
+    }
+
+    /** Locked screen in the page asks for the fingerprint; on success it unlocks the page. */
+    private void verifyFingerprint() {
+        if (Build.VERSION.SDK_INT < 28 || asking) return;
+        asking = true;
+        BiometricPrompt.Builder pb = new BiometricPrompt.Builder(this).setTitle("YASJOY Admin").setSubtitle("Unlock");
+        if (Build.VERSION.SDK_INT >= 30) pb.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        else pb.setNegativeButton("Cancel", getMainExecutor(), (d, w) -> { asking = false; });
+        pb.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { asking = false; js("window.__bioOk&&window.__bioOk()"); }
+            @Override public void onAuthenticationError(int code, CharSequence msg) { asking = false; }
+        });
     }
 
     private boolean enrolled() { return !getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", "").isEmpty(); }
