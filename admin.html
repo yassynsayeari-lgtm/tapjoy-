@@ -867,7 +867,7 @@ function vipAccountCard(x){
  g.append(secretRow('الرقم الخاص (Account ID)',x.id),secretRow('الرقم السري (PIN)',x.pin,pinFix(x)),secretRow('الفئة',x.method||''),secretRow('رقم الفئة (ID) كامل',x.walletNumber||''));
  c.append(g);
  c.append(copyBtn('الاسم: '+(x.name||'')+'\nالفئة: '+(x.method||'')+'\nرقم الفئة (ID): '+(x.walletNumber||'')+'\nAccount ID: '+x.id+'\nPIN: '+(x.pin||''),'نسخ كل البيانات'));
- c.append(vipRow('الحسابات المستخدمة',String(x.accounts||0)),vipRow('الفواتير',inv.length+' · '+usdText(inv.reduce((s,i)=>s+(Number(i.points)||0),0))));
+ c.append(vipRow('النقاط الحالية (غير مدفوعة)',(Number(x.points)||0).toLocaleString()+' نقطة · '+usdText(Number(x.points)||0)),vipRow('الحسابات المستخدمة',String(x.accounts||0)));if(Number(x.skippedLevels)>0)c.append(vipRow('⚡ مستويات سريعة لم تُحوَّل له',x.skippedLevels+' مستوى · '+(Number(x.skippedPoints)||0).toLocaleString()+' نقطة'));c.append(vipRow('المدفوع (الفواتير)',inv.length+' · '+usdText(inv.reduce((s,i)=>s+(Number(i.points)||0),0))));
  if(susp&&x.banReason)c.append(vipRow('سبب الحظر',x.banReason));
  // pay = reset to zero
  const pay=el('div','','vsec'),ref=el('input');ref.placeholder='مرجع / رقم عملية الدفع (اختياري)';const zb=el('button','💰 تصفير الحساب (تم الدفع)','primary');zb.disabled=!(Number(x.points)>0);zb.onclick=()=>vipZero(x,ref.value.trim(),zb);pay.append(ref,zb);if(Number(x.points)>0)c.append(pay);

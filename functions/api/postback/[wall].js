@@ -128,7 +128,8 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
       ts: [['createdAt']], exists: false,
     }),
     ...(fwd && vipSkip
-      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerCount'], 1]], ts: [['lastOfferAt']], exists: true })]
+      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerCount'], 1]], ts: [['lastOfferAt']], exists: true }),
+         write(env, `vipAccounts/${fwd}`, { set: [[['lastSkippedMs'], nowMs]], inc: [[['skippedLevels'], 1], [['skippedPoints'], coins]], exists: true })]
       : fwd
       ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], [['forwardedPoints'], coins]], ts: [['lastOfferAt']], exists: true }),
          write(env, `vipAccounts/${fwd}`, { inc: [[['points'], coins]], ts: [['updatedAt']], exists: true }),
