@@ -1831,22 +1831,22 @@ setInterval(()=>{const l=$('wdLockList');if(!l)return;const a=users.filter(u=>u.
 (function(){const g=$('shapeGridV');if(!g)return;const DS=[['','بدون (يتبع التصميم العام)'],['vipa','قلعة وبانرات'],['vipb','إطار ألعاب'],['vipc','ماكينة وشاشة'],['vipd','رخام أبيض'],['vipe','ماكينات وأعمدة'],['vipf','بانرات + هدايا']];
 window.__setShapeUIV=cur=>{g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===cur))};
 DS.forEach(([k,nm])=>{const b=document.createElement('button');b.type='button';b.dataset.s=k;b.innerHTML=(k?'<img loading="lazy" alt="" src="/designs/'+k+'/thumb.jpg">':'<span>🎨</span>')+nm;b.onclick=async()=>{try{await setDoc(doc(db,'settings','uiDesignVip'),{design:k,updatedAt:serverTimestamp()},{merge:true});window.__setShapeUIV(k);$('shapeMsgV').textContent='✓ تم الحفظ'}catch(e){$('shapeMsgV').textContent='تعذّر الحفظ: '+e.message}};g.append(b)});window.__setShapeUIV('')})();
-/* auto-lock: idle / away for 5 minutes -> locked screen: unlock with fingerprint (Android app) or sign in again */
-(function(){const LIM=300000,K='yjLast';let ov=null,t0=0;
-const now=()=>Date.now(),get=()=>{try{return Number(localStorage.getItem(K))||0}catch(e){return 0}},set=()=>{try{localStorage.setItem(K,String(now()))}catch(e){}};
+/* auto-lock: leaving the app for 5 minutes -> locked screen: unlock with fingerprint (Android app) or sign in again */
+(function(){const LIM=300000,K='yjAway';let ov=null;
+const now=()=>Date.now(),get=()=>{try{return Number(localStorage.getItem(K))||0}catch(e){return 0}},mark=()=>{try{if(!get())localStorage.setItem(K,String(now()))}catch(e){}},clear=()=>{try{localStorage.removeItem(K)}catch(e){}};
 const bio=()=>{try{const N=window.YasjoyNative,u=auth.currentUser;return !!(N&&N.verifyBio&&N.bioState&&u&&N.bioState()===u.uid)}catch(e){return false}};
 function lock(){if(ov||!auth.currentUser)return;ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#050c1f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:inherit';
- ov.innerHTML='<div style="font-size:56px">🔒</div><div style="font-size:20px;font-weight:800">تم قفل لوحة المسؤول</div><div style="opacity:.75">مرّت 5 دقائق دون نشاط</div>';
+ ov.innerHTML='<div style="font-size:56px">🔒</div><div style="font-size:20px;font-weight:800">تم قفل لوحة المسؤول</div><div style="opacity:.75">خرجتَ من التطبيق أكثر من 5 دقائق</div>';
  const mk=(t,f,main)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='min-width:240px;padding:14px 18px;border-radius:14px;border:0;font:700 16px inherit;cursor:pointer;color:'+(main?'#1a1200':'#fff')+';background:'+(main?'linear-gradient(#ffe27a,#f0a812)':'#17305f');b.onclick=f;ov.append(b)};
  if(bio())mk('🖐️ فتح بالبصمة',()=>{try{window.YasjoyNative.verifyBio()}catch(e){}},true);
- mk('تسجيل الدخول من جديد',()=>{signOut(auth).catch(()=>{}).finally(()=>{try{localStorage.removeItem(K)}catch(e){}location.reload()})},!bio());
- document.body.append(ov);if(bio())try{window.YasjoyNative.verifyBio()}catch(e){}}
-window.__bioOk=()=>{if(ov){ov.remove();ov=null}set()};
-function check(){if(!auth.currentUser)return;const l=get();if(l&&now()-l>LIM)lock();else if(!ov&&now()-t0>4000){t0=now();set()}}
-['pointerdown','keydown','touchstart','scroll'].forEach(e=>addEventListener(e,()=>{if(!ov&&now()-t0>4000){t0=now();set()}},{passive:true,capture:true}));
-['visibilitychange','focus','pageshow'].forEach(e=>addEventListener(e,()=>{if(document.visibilityState!=='hidden')check()}));
-setInterval(check,5000);
-onAuthStateChanged(auth,u=>{if(u){const l=get();if(l&&now()-l>LIM)lock();else set()}});
+ mk('تسجيل الدخول من جديد',()=>{signOut(auth).catch(()=>{}).finally(()=>{clear();location.reload()})},!bio());
+ document.body.append(ov)}
+window.__bioOk=()=>{if(ov){ov.remove();ov=null}clear()};
+function back(){if(!auth.currentUser){return}const l=get();if(l&&now()-l>LIM)lock();else clear()}
+window.__away=h=>{if(h)mark();else back()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mark();else back()});
+addEventListener('pagehide',mark);addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')back()});
+onAuthStateChanged(auth,u=>{if(u)back();else clear()});
 })();
 /* push notification sender */
 (function(){const b=$('pushSend');if(!b)return;b.onclick=async()=>{const t=$('pushTitle').value.trim(),m=$('pushBody').value.trim();if(!t&&!m){$('pushMsg').textContent='اكتب عنوانًا أو نصًا';return}b.disabled=true;$('pushMsg').textContent='جارٍ الإرسال…';try{const r=await window.__yjNotify($('pushTarget').value,t,m);$('pushMsg').textContent=r.ok?('✓ أُرسل إلى '+r.sent+' جهاز من '+r.devices):('تعذّر الإرسال: '+(r.error||'خطأ'))}catch(e){$('pushMsg').textContent='تعذّر الإرسال: '+e.message}b.disabled=false}})();

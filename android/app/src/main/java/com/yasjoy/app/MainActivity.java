@@ -184,7 +184,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) pb.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
         else pb.setNegativeButton("Cancel", getMainExecutor(), (d, w) -> { asking = false; finish(); });
         pb.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
-            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { asking = false; unlocked = true; web.setVisibility(View.VISIBLE); }
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { asking = false; unlocked = true; web.setVisibility(View.VISIBLE); js("window.__bioOk&&window.__bioOk()"); }
             @Override public void onAuthenticationError(int code, CharSequence msg) {
                 asking = false;
                 // no sensor / nothing enrolled: do not lock the admin out
@@ -194,9 +194,10 @@ public class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); }
+    @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); js("window.__away&&window.__away(true)"); }
     @Override protected void onStart() {
         super.onStart();
+        js("window.__away&&window.__away(false)");
         if (bio && enrolled() && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 300000) {
             unlocked = false; web.setVisibility(View.INVISIBLE); askFingerprint();
         }
