@@ -58,6 +58,12 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
     offerImageRaw = pick(['offer_image', 'image_url', 'image', 'icon_url', 'icon', 'offer_icon', 'thumbnail', 'picture']),
     offerImage = /^https:\/\/[^\s]{4,300}$/i.test(offerImageRaw) ? offerImageRaw : '',
     offerTotalRaw = Number(pick(['offer_total', 'total_points', 'total_reward', 'total', 'goal', 'max_reward', 'offer_value']));
+  // level of the offer (an offer = one task inside a wall; levels = its stages). Taken from the network if it sends it, otherwise counted automatically per user+offer.
+  const lvRaw = Math.round(Number(pick(['level', 'offer_level', 'level_number', 'stage', 'step', 'goal_number', 'goal_index', 'event_number']))),
+    lvProvided = Number.isInteger(lvRaw) && lvRaw >= 1 && lvRaw <= 1000 ? lvRaw : 0,
+    lvTotalRaw = Math.round(Number(pick(['total_levels', 'levels_total', 'max_level', 'num_levels', 'last_level', 'total_stages', 'levels', 'total_goals']))),
+    lvTotal = Number.isInteger(lvTotalRaw) && lvTotalRaw >= 1 && lvTotalRaw <= 1000 ? lvTotalRaw : 0,
+    levelName = pick(['level_name', 'goal_name', 'event_name', 'stage_name']).slice(0, 80);
   const ipP = pick(['ip', 'user_ip']), revenue = pick(['revenue', 'payout', 'payout_usd']), status = pick(['status']);
   const logP = { uid, txid, amount: amountRaw };
 
@@ -102,6 +108,10 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
   if (fwd && !(await getDoc(env, `vipAccounts/${fwd}`))) fwd = '';
   // «سرعة إنجاز المستويات»: إذا أنجز المستخدم مستوى خلال N دقيقة أو أقل بعد المستوى السابق ← إخفاء طرق السحب (أو حظر) تلقائيًا. لا ينطبق على المميزين ولا المرتبطين بهم.
   const nowMs = Date.now();
+  const lvKey = (offerId || offerName) ? (wallId.slice(0, 8) + '_' + (offerId || offerName).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60)) : '';
+  const prevLv = lvKey && ud && ud.offerLevels && typeof ud.offerLevels === 'object' ? Number(ud.offerLevels[lvKey]) || 0 : 0;
+  const level = lvKey ? (lvProvided || prevLv + 1) : 0;
+  const lvSet = lvKey && lvProvided ? [[['offerLevels', lvKey], level]] : [], lvInc = lvKey && !lvProvided ? [[['offerLevels', lvKey], 1]] : [];
   let fast = '';
   try {
     if (!fwd && !(ud && (ud.banned === true || ud.wdAllow === true))) {
@@ -123,19 +133,19 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
     write(env, `transactions/${txDoc}`, {
       set: [[['uid'], uid], [['type'], 'offer'], [['coins'], coins], [['wallId'], wallId], [['wallName'], clean(wall.name)],
         [['provider'], clean(wall.provider)], [['txid'], txid], ...(vipSkip ? [[['vipSkipped'], true]] : []), [['amount'], amount], [['rate'], rate],
-        ...(offerId ? [[['offerId'], offerId]] : []), ...(offerName ? [[['offerName'], offerName]] : []), ...(offerImage ? [[['offerImage'], offerImage]] : []),
+        ...(level ? [[['level'], level]] : []), ...(lvTotal ? [[['offerLevelsTotal'], lvTotal]] : []), ...(levelName ? [[['levelName'], levelName]] : []), ...(offerId ? [[['offerId'], offerId]] : []), ...(offerName ? [[['offerName'], offerName]] : []), ...(offerImage ? [[['offerImage'], offerImage]] : []),
         ...(Number.isFinite(offerTotalRaw) && offerTotalRaw > 0 ? [[['offerTotal'], Math.min(MAX_POINTS, Math.round(offerTotalRaw * rate))]] : [])],
       ts: [['createdAt']], exists: false,
     }),
     ...(fwd && vipSkip
-      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerCount'], 1]], ts: [['lastOfferAt']], exists: true }),
+      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs], ...lvSet], inc: [[['offerCount'], 1], ...lvInc], ts: [['lastOfferAt']], exists: true }),
          write(env, `vipAccounts/${fwd}`, { set: [[['lastSkippedMs'], nowMs]], inc: [[['skippedLevels'], 1], [['skippedPoints'], coins]], exists: true })]
       : fwd
-      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], [['forwardedPoints'], coins]], ts: [['lastOfferAt']], exists: true }),
+      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs], ...lvSet], inc: [[['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], [['forwardedPoints'], coins], ...lvInc], ts: [['lastOfferAt']], exists: true }),
          write(env, `vipAccounts/${fwd}`, { inc: [[['points'], coins]], ts: [['updatedAt']], exists: true }),
          write(env, `vipAccounts/${fwd}/members/${uid}`, { set: [[['uid'], uid], [['referred'], true]], inc: [[['total'], coins]], ts: [['lastAt']] }),
          write(env, `vipTransfers/fw_${txDoc}`.slice(0, 200), { set: [[['number'], fwd], [['uid'], uid], [['publicId'], 'YJ-' + uid.slice(0, 8).toUpperCase()], [['points'], coins], [['auto'], true]], ts: [['createdAt']], exists: false })]
-      : [write(env, `users/${uid}`, { set: fastSet, inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true })]),
+      : [write(env, `users/${uid}`, { set: [...fastSet, ...lvSet], inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], ...lvInc], ts: [['lastOfferAt']], exists: true })]),
   ]);
   if (r.ok) {
     // فحص الحماية التلقائية بعد كل مكافأة (حتى لو المسؤول غير متصل)

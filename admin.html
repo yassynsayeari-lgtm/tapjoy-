@@ -1210,19 +1210,22 @@ let ptsView='all';
 function bindPoints(){$('ptsSearch').oninput=renderPoints}
 window.ptsTab=(v,b)=>{ptsView=v;document.querySelectorAll('#ptsTabs .subtab').forEach(x=>x.classList.toggle('active',x===b));renderPoints()};
 const proxyText=u=>{const vc=vpnCheck(u),st=vc.state==='yes'?'🚨 VPN / مركز بيانات (مرجّح)':vc.state==='maybe'?'⚠ بروكسي محتمل':vc.state==='no'?'✅ اتصال عادي (بدون بروكسي)':'❔ غير معروف';return {st,vc,org:(u.net4&&u.net4.org)||(u.net&&u.net.org)||(u.net6&&u.net6.org)||''}};
+const globalLv={};
+function buildGlobalLv(){for(const k in globalLv)delete globalLv[k];Object.values(offerTx).forEach(a=>(a||[]).forEach(x=>{const key=String((x.wallId||'?')+'|'+(x.offerId||x.offerName||x.txid||x.id)),lv=Number(x.level)||0,tot=Number(x.offerLevelsTotal)||0,g=globalLv[key]||(globalLv[key]={max:0,tot:0});if(lv>g.max)g.max=lv;if(tot>g.tot)g.tot=tot}))}
 function userWallData(u){
  const tx=(offerTx[u.id]||[]).slice().sort((a,b)=>b.t-a.t),byWall=new Map();
  tx.forEach(x=>{const wid=x.wallId||'?';if(!byWall.has(wid))byWall.set(wid,{id:wid,name:x.wallName||wid,pts:0,offers:new Map()});const w=byWall.get(wid);w.pts+=Number(x.coins)||0;
-  const key=String(x.offerId||x.offerName||x.txid||x.id);let o=w.offers.get(key);if(!o){o={key,name:x.offerName||'',image:x.offerImage||'',total:Number(x.offerTotal)||0,pts:0,n:0,last:x.t};w.offers.set(key,o)}
-  o.pts+=Number(x.coins)||0;o.n++;if(!o.name&&x.offerName)o.name=x.offerName;if(!o.image&&x.offerImage)o.image=x.offerImage;if(Number(x.offerTotal)>o.total)o.total=Number(x.offerTotal)});
+  const key=String(x.offerId||x.offerName||x.txid||x.id);let o=w.offers.get(key);if(!o){o={key,gk:wid+'|'+key,name:x.offerName||'',image:x.offerImage||'',total:Number(x.offerTotal)||0,pts:0,n:0,last:x.t,lv:0,lvs:[]};w.offers.set(key,o)}
+  o.pts+=Number(x.coins)||0;o.n++;{const l=Number(x.level)||0;if(l>o.lv)o.lv=l;if(l)o.lvs.push(l)}if(!o.name&&x.offerName)o.name=x.offerName;if(!o.image&&x.offerImage)o.image=x.offerImage;if(Number(x.offerTotal)>o.total)o.total=Number(x.offerTotal)});
  return {tx,walls:[...byWall.values()]};
 }
 function renderPoints(){
+ buildGlobalLv();
  const L=$('ptsList');if(!L)return;L.replaceChildren();
  const q=($('ptsSearch').value||'').trim().toLowerCase();
  let rows=users.map(u=>({u,d:userWallData(u)})).filter(r=>r.d.tx.length>0||Number(r.u.offerCount)>0);
  const totalPts=rows.reduce((t,r)=>t+(Number(r.u.offerPoints)||0),0),totalOffers=rows.reduce((t,r)=>t+(Number(r.u.offerCount)||r.d.tx.length),0);
- const T=$('ptsTotals');T.replaceChildren();[['مستخدمون نشطون',rows.length],['نقاط من الجدران',ptsText(totalPts)],['عروض منجزة',totalOffers]].forEach(([l,v])=>{const d=el('div');d.append(el('small',l),el('b',String(v)));T.append(d)});
+ const distinctOffers=rows.reduce((t,r)=>t+r.d.walls.reduce((a,w)=>a+w.offers.size,0),0);const T=$('ptsTotals');T.replaceChildren();[['مستخدمون نشطون',rows.length],['نقاط من الجدران',ptsText(totalPts)],['عروض',distinctOffers],['مستويات منجزة',totalOffers]].forEach(([l,v])=>{const d=el('div');d.append(el('small',l),el('b',String(v)));T.append(d)});
  if(q)rows=rows.filter(r=>[r.u.id,r.u.publicId].some(v=>String(v||'').toLowerCase().includes(q)));
  const pts=r=>Number(r.u.offerPoints)||r.d.tx.reduce((t,x)=>t+(Number(x.coins)||0),0),cnt=r=>Number(r.u.offerCount)||r.d.tx.length;
  if(ptsView==='points')rows.sort((a,b)=>pts(b)-pts(a));else if(ptsView==='offers')rows.sort((a,b)=>cnt(b)-cnt(a));else if(ptsView==='walls')rows.sort((a,b)=>b.d.walls.length-a.d.walls.length||pts(b)-pts(a));else rows.sort((a,b)=>tsMillis(b.u.lastOfferAt)-tsMillis(a.u.lastOfferAt));
@@ -1233,7 +1236,7 @@ function renderPoints(){
   const t=el('div','','ptxt');t.append(el('b',u.publicId||u.id.slice(0,10)),el('small',((ci.flag?ci.flag+' ':'')+(ci.name||ci.code||'دولة غير معروفة'))+(u.banned?' · 🚫 محظور':'')));
   const n=el('div','','pnum');n.append(el('b',ptsText(pts(r))+' نقطة'),el('small','رصيد '+ptsText(balance(u))));
   h.append(t,n);c.append(h);
-  const bd=el('div','','pbadges');bd.append(el('span','🧩 '+r.d.walls.length+' جدار','pill'),el('span','🎯 '+cnt(r)+' عرض','pill'),el('span',proxyText(u).st,'pill'));c.append(bd);
+  const bd=el('div','','pbadges');bd.append(el('span','🧩 '+r.d.walls.length+' جدار','pill'),el('span','🎯 '+r.d.walls.reduce((a,w)=>a+w.offers.size,0)+' عرض','pill'),el('span','📶 '+cnt(r)+' مستوى','pill'),el('span',proxyText(u).st,'pill'));c.append(bd);
   const det=el('div','','pdet hidden'),btn=el('button','🔎 عرض التفاصيل ▾','btn');btn.type='button';
   btn.onclick=()=>{if(det.dataset.f!=='1'){det.dataset.f='1';fillPointsDetail(det,u,r.d)}det.classList.toggle('hidden')};
   c.append(btn,det);L.append(c);
@@ -1251,7 +1254,8 @@ function fillPointsDetail(box,u,d){
   [...w.offers.values()].sort((a,b)=>b.last-a.last).forEach(o=>{
    const oc=el('div','','poffer');
    if(o.image&&/^https:\/\//i.test(o.image)){const im=document.createElement('img');im.src=o.image;im.alt='';im.referrerPolicy='no-referrer';im.loading='lazy';im.className='poimg';im.onerror=()=>{im.replaceWith(el('span','🎮','poimg ph'))};oc.append(im)}else oc.append(el('span','🎮','poimg ph'));
-   const ot=el('div','','ptxt');ot.append(el('b',o.name||'عرض بدون اسم'),el('small',(o.n>1?o.n+' مراحل · ':'')+displayDate(new Date(o.last))));
+   const ot=el('div','','ptxt');const g=globalLv[o.gk]||{max:0,tot:0},cur=o.lv||o.n,lastLv=g.tot||g.max||cur,auto=!g.tot;
+   ot.append(el('b','🎯 '+(o.name||'عرض بدون اسم')),el('small','📶 المستوى '+cur+' من '+lastLv+(auto&&lastLv?' (آخر مستوى معروف)':'')+' · أنجز '+o.n+' مستوى'+(o.lvs.length?' ('+o.lvs.sort((a,b)=>a-b).join('، ')+')':'')),el('small',displayDate(new Date(o.last))));
    const rem=o.total>0?Math.max(0,o.total-o.pts):null;
    const on=el('div','','pnum');on.append(el('b','+'+ptsText(o.pts)),el('small',rem===null?'المتبقي: غير معروف':rem===0?'✅ مكتمل':'المتبقي: '+ptsText(rem)));
    oc.append(ot,on);wc.append(oc);
