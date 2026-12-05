@@ -183,7 +183,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); }
     @Override protected void onStart() {
         super.onStart();
-        if (bio && enrolled() && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30000) {
+        if (bio && enrolled() && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 300000) {
             unlocked = false; web.setVisibility(View.INVISIBLE); askFingerprint();
         }
     }
