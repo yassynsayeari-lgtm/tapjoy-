@@ -1378,7 +1378,7 @@ onAuthStateChanged(auth,async u=>{if(u)setTimeout(()=>window.__askPush&&window._
  }
  applyStaffUi();
  $('login').classList.add('hidden');$('app').classList.remove('hidden');checkServer();document.body.classList.add('onhome');
-try{const N=window.YasjoyNative;if(N&&N.bioState&&N.bioState()!==u.uid){setTimeout(()=>{if(confirm('تفعيل الدخول ببصمتك لهذا الحساب؟ ستُطلب بصمتك عند كل فتح للتطبيق.'))N.enrollBio(u.uid)},800)}}catch(e){}
+window.__offerBio&&setTimeout(window.__offerBio,500);
 subExtra();unsubs.push(onSnapshot(collection(db,'users'),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));renderUsers();renderWalls();renderStats();fraudTick()}));
 unsubs.push(onSnapshot(collection(db,'withdrawals'),s=>{withdrawals=s.docs.map(d=>({id:d.id,...d.data()}));renderWithdrawals();renderUsers();renderStats();fraudTick()},e=>{$('withdrawList').replaceChildren(el('div','تعذّر تحميل طلبات السحب: '+e.message,'error'));console.error('withdrawals listener error:',e)}));
 unsubs.push(onSnapshot(collection(db,'withdrawMethods'),s=>{methods=s.docs.map(d=>({id:d.id,...d.data()}));renderMethods();renderWithdrawals();renderStats()}));
@@ -1978,6 +1978,11 @@ setInterval(()=>{const l=$('wdLockList');if(!l)return;const a=users.filter(u=>u.
 (function(){const g=$('shapeGridV');if(!g)return;const DS=[['','بدون (يتبع التصميم العام)'],['vipa','قلعة وبانرات'],['vipb','إطار ألعاب'],['vipc','ماكينة وشاشة'],['vipd','رخام أبيض'],['vipe','ماكينات وأعمدة'],['vipf','بانرات + هدايا']];
 window.__setShapeUIV=cur=>{g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===cur))};
 DS.forEach(([k,nm])=>{const b=document.createElement('button');b.type='button';b.dataset.s=k;b.innerHTML=(k?'<img loading="lazy" alt="" src="/designs/'+k+'/thumb.jpg">':'<span>🎨</span>')+nm;b.onclick=async()=>{try{await setDoc(doc(db,'settings','uiDesignVip'),{design:k,updatedAt:serverTimestamp()},{merge:true});window.__setShapeUIV(k);$('shapeMsgV').textContent='✓ تم الحفظ'}catch(e){$('shapeMsgV').textContent='تعذّر الحفظ: '+e.message}};g.append(b)});window.__setShapeUIV('')})();
+/* fingerprint enrollment offer (in-page, no confirm()) */
+window.__offerBio=function(){try{const N=window.YasjoyNative,u=auth.currentUser;if(!N||!N.enrollBio||!u||N.bioState()===u.uid||document.getElementById('bioOffer'))return;
+ const o=document.createElement('div');o.id='bioOffer';o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#050c1fe6;display:flex;align-items:center;justify-content:center;padding:24px';
+ o.innerHTML='<div style="max-width:340px;width:100%;background:#0b1d57;border:2px solid #2b8bff;border-radius:20px;padding:22px;text-align:center;color:#fff"><div style="font-size:54px">🖐️</div><h3 style="margin:6px 0">تفعيل الدخول بالبصمة</h3><p style="opacity:.85;line-height:1.7">ستُطلب بصمتك عند كل فتح للتطبيق، وبعد الخروج منه 5 دقائق. لا يدخل لوحتك غيرك.</p><button id="bioYes" style="width:100%;padding:14px;border:0;border-radius:14px;font:700 16px inherit;background:linear-gradient(#ffe27a,#f0a812);color:#1a1200;margin-top:8px">تفعيل البصمة الآن</button><button id="bioNo" style="width:100%;padding:12px;border:0;border-radius:14px;font:600 14px inherit;background:#17305f;color:#fff;margin-top:8px">لاحقًا</button></div>';
+ document.body.append(o);$('bioYes').onclick=()=>{o.remove();try{N.enrollBio(u.uid)}catch(e){alert('تعذّر تفعيل البصمة: '+e.message)}};$('bioNo').onclick=()=>o.remove()}catch(e){}};
 /* auto-lock: leaving the app for 5 minutes -> locked screen: unlock with fingerprint (Android app) or sign in again */
 (function(){const LIM=300000,K='yjAway';let ov=null;
 const now=()=>Date.now(),get=()=>{try{return Number(localStorage.getItem(K))||0}catch(e){return 0}},mark=()=>{try{if(!get())localStorage.setItem(K,String(now()))}catch(e){}},clear=()=>{try{localStorage.removeItem(K)}catch(e){}};
@@ -1993,7 +1998,7 @@ function back(){if(!auth.currentUser){return}const l=get();if(l&&now()-l>LIM)loc
 window.__away=h=>{if(h)mark();else back()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mark();else back()});
 addEventListener('pagehide',mark);addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')back()});
-onAuthStateChanged(auth,u=>{if(u)back();else clear()});
+onAuthStateChanged(auth,u=>{if(u){try{const N=window.YasjoyNative;if(N&&N.awayMs&&N.awayMs()>LIM)lock()}catch(e){}back()}else clear()});
 })();
 /* live stats on the home cards */
 (function(){const $$=i=>document.getElementById(i),set=(i,v)=>{const e=$$(i);if(e)e.textContent=String(v)},n=x=>Number(x||0).toLocaleString('en-US');

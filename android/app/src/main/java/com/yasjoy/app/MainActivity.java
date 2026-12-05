@@ -39,7 +39,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private boolean bio = false, unlocked = false, asking = false;
-    private long stoppedAt = 0;
+    private long stoppedAt = 0, coldAway = 0;
     private String startUrl = "https://tapjoy-elp.pages.dev/";
 
     @Override
@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::nativeGoogle); }
+            @JavascriptInterface public long awayMs() { long v = coldAway; coldAway = 0; return v; }
             @JavascriptInterface public String bioState() { return getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", ""); }
             @JavascriptInterface public void enrollBio(String uid) { runOnUiThread(() -> enrollFingerprint(uid)); }
             @JavascriptInterface public void verifyBio() { runOnUiThread(MainActivity.this::verifyFingerprint); }
@@ -119,6 +120,7 @@ public class MainActivity extends Activity {
             @Override public void onPageStarted(WebView v, String url, Bitmap f) { super.onPageStarted(v, url, f); }
         });
 
+        { android.content.SharedPreferences sp = getSharedPreferences("yj", MODE_PRIVATE); long ls = sp.getLong("stopAt", 0), st = sp.getLong("startAt", 0); coldAway = (ls > st && ls > 0) ? System.currentTimeMillis() - ls : 0; }
         if (b != null) web.restoreState(b); else web.loadUrl(startUrl);
         if (bio && Build.VERSION.SDK_INT >= 28 && enrolled()) { web.setVisibility(View.INVISIBLE); askFingerprint(); }
     }
@@ -140,7 +142,8 @@ public class MainActivity extends Activity {
 
     /** First login on this phone: the person scans their fingerprint once; from then on the app asks for it on every open. */
     private void enrollFingerprint(String uid) {
-        if (Build.VERSION.SDK_INT < 28 || asking || uid == null || uid.isEmpty()) return;
+        if (Build.VERSION.SDK_INT < 28) { js("alert('البصمة تحتاج أندرويد 9 أو أحدث')"); return; }
+        if (asking || uid == null || uid.isEmpty()) return;
         asking = true;
         BiometricPrompt.Builder pb = new BiometricPrompt.Builder(this).setTitle("YASJOY Admin").setSubtitle("Add your fingerprint to unlock the app");
         if (Build.VERSION.SDK_INT >= 30) pb.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
@@ -149,8 +152,13 @@ public class MainActivity extends Activity {
             @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
                 asking = false; unlocked = true;
                 getSharedPreferences("yj", MODE_PRIVATE).edit().putString("bioUid", uid).apply();
+                js("alert('✅ تم تفعيل البصمة')");
             }
-            @Override public void onAuthenticationError(int code, CharSequence msg) { asking = false; }
+            @Override public void onAuthenticationError(int code, CharSequence msg) {
+                asking = false;
+                String m = (code == 11 || code == 12) ? "لا توجد بصمة أو قفل شاشة مفعّل في الجهاز. فعّله من إعدادات الجهاز ثم أعد المحاولة." : "لم يتم تفعيل البصمة: " + msg;
+                js("alert(" + JSONObject.quote(m) + ")");
+            }
         });
     }
 
@@ -207,9 +215,10 @@ public class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); js("window.__away&&window.__away(true)"); }
+    @Override protected void onStop() { super.onStop(); stoppedAt = System.currentTimeMillis(); getSharedPreferences("yj", MODE_PRIVATE).edit().putLong("stopAt", stoppedAt).commit(); js("window.__away&&window.__away(true)"); }
     @Override protected void onStart() {
         super.onStart();
+        getSharedPreferences("yj", MODE_PRIVATE).edit().putLong("startAt", System.currentTimeMillis()).apply();
         js("window.__away&&window.__away(false)");
         if (bio && enrolled() && unlocked && Build.VERSION.SDK_INT >= 28 && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 300000) {
             unlocked = false; web.setVisibility(View.INVISIBLE); askFingerprint();
