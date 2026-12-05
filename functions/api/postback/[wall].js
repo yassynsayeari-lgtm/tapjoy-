@@ -100,14 +100,16 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
   const ud = await getDoc(env, `users/${uid}`);
   let fwd = ud && /^\d{6,12}$/.test(String(ud.referredBy || '')) ? String(ud.referredBy) : '';
   if (fwd && !(await getDoc(env, `vipAccounts/${fwd}`))) fwd = '';
-  // «قفل السحب بعد كل مستوى»: بعد كل مكافأة تختفي طرق السحب عن المستخدم العادي لمدة N دقيقة (يحددها المسؤول). لا ينطبق على المميزين ولا المرتبطين بهم.
-  let lockUntil = 0;
+  // «سرعة إنجاز المستويات»: إذا أنجز المستخدم مستوى خلال N دقيقة أو أقل بعد المستوى السابق ← إخفاء طرق السحب (أو حظر) تلقائيًا. لا ينطبق على المميزين ولا المرتبطين بهم.
+  const nowMs = Date.now();
+  let fast = '';
   try {
     if (!fwd && !(ud && (ud.banned === true || ud.wdAllow === true))) {
-      const cfg = await getDoc(env, 'settings/wdHide'), mins = Number(cfg && cfg.lockMin);
-      if (cfg && cfg.lockOn === true && mins > 0 && mins <= 1440 && !(await accountByUid(env, uid))) lockUntil = Date.now() + Math.round(mins * 60000);
+      const cfg = await getDoc(env, 'settings/wdHide'), mins = Number(cfg && cfg.lockMin), last = Number(ud && ud.lastLevelMs) || 0;
+      if (cfg && cfg.lockOn === true && mins > 0 && mins <= 1440 && last > 0 && nowMs - last <= mins * 60000 && !(await accountByUid(env, uid))) fast = cfg.lockAction === 'ban' ? 'ban' : 'hide';
     }
-  } catch (e) { console.error('wd lock check failed', e); }
+  } catch (e) { console.error('speed check failed', e); }
+  const fastSet = [[['lastLevelMs'], nowMs], ...(fast === 'hide' ? [[['wdHidden'], true], [['wdHiddenAt'], nowMs]] : []), ...(fast === 'ban' ? [[['banned'], true], [['banReason'], 'fast_levels'], [['wdHiddenAt'], nowMs]] : [])];
   const txDoc = `offer_${wallId}_${txid.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 150)}`;
   const r = await commit(env, [
     write(env, `transactions/${txDoc}`, {
@@ -122,7 +124,7 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
          write(env, `vipAccounts/${fwd}`, { inc: [[['points'], coins]], ts: [['updatedAt']], exists: true }),
          write(env, `vipAccounts/${fwd}/members/${uid}`, { set: [[['uid'], uid], [['referred'], true]], inc: [[['total'], coins]], ts: [['lastAt']] }),
          write(env, `vipTransfers/fw_${txDoc}`.slice(0, 200), { set: [[['number'], fwd], [['uid'], uid], [['publicId'], 'YJ-' + uid.slice(0, 8).toUpperCase()], [['points'], coins], [['auto'], true]], ts: [['createdAt']], exists: false })]
-      : [write(env, `users/${uid}`, { ...(lockUntil ? { set: [[['wdLockUntil'], lockUntil]] } : {}), inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true })]),
+      : [write(env, `users/${uid}`, { set: fastSet, inc: [[['balance'], coins], [['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins]], ts: [['lastOfferAt']], exists: true })]),
   ]);
   if (r.ok) {
     // فحص الحماية التلقائية بعد كل مكافأة (حتى لو المسؤول غير متصل)
