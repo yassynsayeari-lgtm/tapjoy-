@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -88,7 +89,18 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void tapjoyShow(String sdkKey, String uid, String placement) { runOnUiThread(() -> TapjoyHelper.show(MainActivity.this, web, sdkKey, uid, placement)); }
             @JavascriptInterface public void pushToken() { runOnUiThread(MainActivity.this::sendPushToken); }
         }, "YasjoyNative");
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) { fileCb.onReceiveValue(null); fileCb = null; }
+                fileCb = cb;
+                Intent it = new Intent(Intent.ACTION_GET_CONTENT);
+                it.addCategory(Intent.CATEGORY_OPENABLE);
+                it.setType("image/*");
+                try { startActivityForResult(Intent.createChooser(it, "اختر صورة"), 4711); }
+                catch (Exception e) { fileCb.onReceiveValue(null); fileCb = null; return false; }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -205,6 +217,21 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); if (web != null) web.saveState(o); }
+    private ValueCallback<Uri[]> fileCb;
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 4711) {
+            if (fileCb != null) {
+                Uri[] r = null;
+                if (res == RESULT_OK && data != null) {
+                    if (data.getClipData() != null) { int n = data.getClipData().getItemCount(); r = new Uri[n]; for (int i = 0; i < n; i++) r[i] = data.getClipData().getItemAt(i).getUri(); }
+                    else if (data.getData() != null) r = new Uri[]{ data.getData() };
+                }
+                fileCb.onReceiveValue(r); fileCb = null;
+            }
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
     @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
 }

@@ -797,6 +797,8 @@ body.onhome .menu-risk .mrow b{color:#150d00}
 #rvMore .fx-radar:not(.alert){background:radial-gradient(circle,#0c3b2a 0,#041a12 70%);border-color:#35e08a88;box-shadow:0 0 24px #35e08a66}
 #rvMore .fx-radar:not(.alert):before,#rvMore .fx-radar:not(.alert):after{border-color:#35e08a55}
 #rvMore .fx-radar:not(.alert) i{background:conic-gradient(from 0deg,#35e08aaa,#35e08a00 28%)}
+
+#wallLogoDel{margin-top:6px}
 </style><script>try{var __m=localStorage.getItem("yj_admin_mode");if(__m)document.documentElement.setAttribute("data-mode",__m)}catch(e){}</script></head><body>
 <header><h1>YASJOY Admin Panel</h1><p>إدارة احترافية .. لحماية أكبر .. وتحكم أذكر</p></header><main>
 <section id="login" class="login"><h2>تسجيل دخول المسؤول</h2><label>البريد الإلكتروني</label><input id="email" type="email"><label>كلمة المرور</label><input id="password" type="password"><button id="loginBtn" class="primary">تسجيل الدخول</button><button id="forgotPw" type="button" class="btn" style="margin-top:8px;width:100%">نسيت كلمة المرور؟</button><p id="loginMsg" class="muted"></p></section>
@@ -899,11 +901,11 @@ body.onhome .menu-risk .mrow b{color:#150d00}
 <div><b>4) Postback:</b> بعد اختيار المزوّد يظهر «رابط Postback». انسخه وضعه في إعدادات المزوّد (Postback / Callback URL). هذا ما يجعل النقاط تصل للمستخدم تلقائيًا.</div>
 <div><b>5) التفعيل:</b> فعّل الجدار ثم احفظ. افتح تطبيق المستخدم، ادخل الجدار، وأكمل عرضًا بسيطًا للتأكد من وصول النقاط.</div>
 <div><b>ملاحظات:</b> ما يعطيه المزوّد كنقاط يُضاف للمستخدم كما هو. كل رقم عملية يُقبل مرة واحدة فقط فلا يتكرر الدفع. وإن ظهر في السجل «invalid signature» فالمفتاح السري غير مطابق.</div></details>
-<div class="form"><h3 id="wallTitle">إضافة جدار عروض</h3><input id="wallId" type="hidden">
+<div class="form" id="wallForm"><h3 id="wallTitle">إضافة جدار عروض</h3><input id="wallId" type="hidden">
 <div class="step"><div class="step-h"><span class="num">1</span>المزوّد</div><select id="wallProvider" style="width:100%;padding:12px;border:1px solid #d4dfeb;border-radius:9px;margin:7px 0 12px;font-size:15px"><option value="">اختر المزوّد</option></select><input id="wallCustomProvider" class="hidden" placeholder="اكتب اسم المزوّد (بالإنجليزية)"><div id="wallGuide" class="details-box hidden"></div></div>
 <div class="step"><div class="step-h"><span class="num">2</span>مفاتيح المزوّد</div><div id="wallKeys"></div><div id="secretGroup" class="hidden"><label id="secretLabel">المفتاح السري (Secret)</label><input id="wallSecret" type="password" autocomplete="off" dir="ltr" placeholder="الصق المفتاح السري من لوحة المزوّد"><p id="secretState" class="muted"></p></div><label>رابط الجدار (يُبنى تلقائيًا — يمكنك تعديله)</label><input id="wallUrl" type="url" dir="ltr" placeholder="https://..."><p class="muted">{uid} هو مكان معرّف المستخدم، ويستبدله التطبيق تلقائيًا.</p></div>
-<div class="step"><div class="step-h"><span class="num">3</span>الشكل</div><label>الاسم الظاهر للمستخدم</label><input id="wallName" placeholder="اسم الجدار"><label>وصف قصير (اختياري)</label><input id="wallDesc" placeholder="Complete offers and earn coins"><label>شارة صغيرة (اختياري) تظهر على البطاقة مثل +30% BONUS أو HOT</label><input id="wallBadge" maxlength="18" dir="ltr" placeholder="+30% BONUS"><label>صورة الجدار (ارفعها من جهازك)</label><input id="wallLogoFile" type="file" accept="image/*"><img id="wallLogoPreview" class="logo-preview" hidden alt=""><label>أو رابط الصورة (اختياري)</label><input id="wallLogo" type="url" dir="ltr" placeholder="https://..."></div>
-<div class="step"><div class="step-h"><span class="num">4</span>رابط Postback (ضعه في لوحة المزوّد)</div><div id="postbackBox" class="hidden"><div class="addr-box"><span id="postbackUrl"></span><button type="button" id="copyPostback" class="btn">📋 نسخ الرابط</button></div><p class="muted">ما يرسله المزوّد في amount يُضاف للمستخدم كنقاط مباشرة.</p></div><p id="pbHint" class="muted">اختر المزوّد ليظهر الرابط.</p>
+<div class="step"><div class="step-h"><span class="num">3</span>الشكل</div><label>الاسم الظاهر للمستخدم</label><input id="wallName" placeholder="اسم الجدار"><label>وصف قصير (اختياري)</label><input id="wallDesc" placeholder="Complete offers and earn coins"><label>صورة الجدار (ارفعها من جهازك)</label><input id="wallLogoFile" type="file" accept="image/*"><img id="wallLogoPreview" class="logo-preview" hidden alt=""><button type="button" id="wallLogoDel" class="btn danger" hidden>🗑 إزالة الصورة</button><label>أو رابط الصورة (اختياري)</label><input id="wallLogo" type="url" dir="ltr" placeholder="https://..."></div>
+<div class="step"><div class="step-h"><span class="num">4</span>رابط Postback (ضعه في لوحة المزوّد)</div><div id="postbackBox" class="hidden"><div class="addr-box"><span id="postbackUrl"></span><button type="button" id="copyPostback" class="btn">📋 نسخ الرابط</button></div><p class="muted">ما يرسله المزوّد في amount يُضاف للمستخدم كنقاط مباشرة.</p></div><label class="check"><input id="wizPb" type="checkbox"> ✅ نسخت الرابط ووضعته في لوحة المزوّد</label><p id="pbHint" class="muted">اختر المزوّد ليظهر الرابط.</p>
 <details class="how"><summary>⚙️ إعدادات متقدمة (تُضبط تلقائيًا)</summary><label>طريقة التحقق</label><select id="wallVerify" style="width:100%;padding:12px;border:1px solid #d4dfeb;border-radius:9px;margin:7px 0 12px;font-size:15px"><option value="key">key — sig هو المفتاح السري نفسه</option><option value="md5">md5 — md5(txid-secret) مثل CPX</option><option value="sha256">sha256 — sha256(txid-secret)</option><option value="hmac">hmac — HMAC-SHA256(secret, uid|amount|txid)</option><option value="lootably">lootably — sha256(userID+ip+revenue+reward+secret)</option><option value="bitlabs">bitlabs — HMAC-SHA1 للرابط كاملًا</option><option value="tapjoy">tapjoy — verifier = md5(id:snuid:currency:secret)</option></select><label>متغير معرّف المستخدم</label><input id="wallMUid" dir="ltr"><label>متغير المبلغ (النقاط)</label><input id="wallMAmt" dir="ltr"><label>متغير رقم العملية</label><input id="wallMTx" dir="ltr"><div id="wallMSigRow"><label>متغير التوقيع</label><input id="wallMSig" dir="ltr"></div><button type="button" id="genSecret" class="btn">🎲 توليد مفتاح سري جديد (للمزوّدين بلا توقيع)</button></details></div>
 <div class="step"><div class="step-h"><span class="num">5</span>التفعيل</div><label class="check"><input id="wallEnabled" type="checkbox"> مفعّل (يظهر للمستخدمين)</label><button id="saveWall" class="primary">حفظ الجدار</button><button id="cancelWall" class="btn">إلغاء</button><p id="wallMsg" class="muted"></p></div></div><div id="wallList"></div></section>
 </section></main><footer class="hfoot"><span class="dt" id="hfClock">—</span><span>⭐ <b>YASJOY Admin</b> ⭐ <small>v27 • Firebase</small></span><span class="ok">● النظام يعمل بشكل مثالي</span></footer><script>(function(){function t(){try{var d=new Date(),p=function(n){return String(n).padStart(2,"0")};document.getElementById("hfClock").textContent=d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+"  "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}catch(e){}}t();setInterval(t,1000)})()</script>
@@ -911,7 +913,7 @@ body.onhome .menu-risk .mrow b{color:#150d00}
 import{initializeApp}from'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js';
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,reauthenticateWithCredential,EmailAuthProvider,sendPasswordResetEmail,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
 import{scoreUser,vpnCheck,normRules,defaultRules,RULE_KINDS,banNoticeFor}from'./guard-core.js';
-import{getFirestore,collection,onSnapshot,doc,updateDoc,addDoc,deleteDoc,getDoc,setDoc,serverTimestamp,increment,writeBatch,query,where,getDocs,orderBy,limit}from'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
+import{getFirestore,collection,onSnapshot,doc,updateDoc,addDoc,deleteDoc,getDoc,setDoc,serverTimestamp,increment,deleteField,writeBatch,query,where,getDocs,orderBy,limit}from'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
 const config={apiKey:'AIzaSyB45rvl6iTjsdiW3-Ka6jyqiFaJmrsUUwI',authDomain:'yasjoy.firebaseapp.com',projectId:'yasjoy',storageBucket:'yasjoy.firebasestorage.app',messagingSenderId:'967065409063',appId:'1:967065409063:web:4f7b882cc38f17ec8a2002'};
 const ADMIN_UID='wQgo9HTzP0NWC6JO2D1Di8iIPm62',app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 
@@ -1361,7 +1363,7 @@ function bindRisk(){
  $('dupSearch').oninput=renderDup;
  $('resetBtn').onclick=()=>factoryReset($('resetBtn'));
 }
-let wdZoom=false;let users=[],withdrawals=[],methods=[],walls=[],status='pending',unsubs=[],postLogs=[],pointsErr='',methodImg='',wallImg='';const verifyCache=new Map(),autoBanned=new Set();
+let wdZoom=false;let wallLogoClear=false;let users=[],withdrawals=[],methods=[],walls=[],status='pending',unsubs=[],postLogs=[],pointsErr='',methodImg='',wallImg='';const verifyCache=new Map(),autoBanned=new Set();
 setPersistence(auth,browserLocalPersistence).catch(console.error);
 $('loginBtn').onclick=async()=>{$('loginMsg').textContent='جارٍ التحقق…';try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){const c=e&&e.code||'',m={'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة.','auth/wrong-password':'كلمة المرور غير صحيحة.','auth/user-not-found':'لا يوجد حساب بهذا البريد.','auth/invalid-email':'صيغة البريد غير صحيحة.','auth/too-many-requests':'محاولات كثيرة. انتظر دقائق ثم أعد المحاولة، أو اضغط «نسيت كلمة المرور».','auth/network-request-failed':'لا يوجد اتصال بالإنترنت.','auth/operation-not-allowed':'تسجيل البريد وكلمة المرور غير مفعّل في Firebase (Authentication ← Sign-in method).','auth/user-disabled':'هذا الحساب معطّل.','auth/unauthorized-domain':'هذا النطاق غير مضاف في Firebase (Authentication ← Settings ← Authorized domains).'};$('loginMsg').textContent=(m[c]||'تعذّر تسجيل الدخول')+(c&&!m[c]?' ('+c+')':'');$('loginMsg').className='error'}};
 $('forgotPw').onclick=async()=>{const em=$('email').value.trim();if(!em){$('loginMsg').textContent='اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور».';$('loginMsg').className='error';return}try{await sendPasswordResetEmail(auth,em);$('loginMsg').textContent='✓ أُرسل رابط تعيين كلمة المرور إلى بريدك.';$('loginMsg').className=''}catch(e){$('loginMsg').textContent='تعذّر الإرسال ('+(e.code||'error')+')';$('loginMsg').className='error'}};
@@ -1681,7 +1683,7 @@ function renderWithdrawals(){
 function validUrl(v){if(!v)return '';try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function imgSrc(v){if(typeof v!=='string'||!v)return '';if(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v))return v;return validUrl(v)}
 async function compressImage(file,max){
- if(!file||!/^image\/(png|jpe?g|webp|gif|bmp)/i.test(file.type))throw new Error('اختر ملف صورة (PNG أو JPG أو WEBP).');
+ if(!file||!(/^image\//i.test(file.type||'')||/\.(png|jpe?g|webp|gif|bmp|heic)$/i.test(file.name||'')||!file.type))throw new Error('اختر ملف صورة (PNG أو JPG أو WEBP).');
  const url=URL.createObjectURL(file);
  try{
   const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('تعذّر قراءة الصورة.'));i.src=url});
@@ -1720,7 +1722,7 @@ function addTierRow(coins='',displayLabel='',extra={}){const wrap=el('div','','t
  wrap.append(points,amount,symbol,unit,label,del);$('tierRows').append(wrap)}
 function readTiers(){return [...$('tierRows').querySelectorAll('.tier-row')].map(r=>{const q=c=>r.querySelector(c),raw=(q('.tier-amount')?.value||'').trim(),amount=raw===''?undefined:Number(raw),symbol=(q('.tier-symbol')?.value||'').trim(),unit=(q('.tier-unit')?.value||'').trim();const t={coins:Number(q('.tier-coins').value),displayLabel:composeTierLabel(raw,symbol)||q('.tier-label').value.trim()};if(raw!==''&&!(Number.isFinite(amount)&&amount>0))t.amountInvalid=true;else if(amount!==undefined)t.amount=amount;if(symbol)t.symbol=symbol;if(unit)t.unitName=unit;return t})}
 function renderMethods(){const l=$('methodList');l.replaceChildren();if(!methods.length)l.append(el('div','لا توجد طرق سحب.','empty'));methods.forEach(m=>{const c=el('article','','item'),logo=imgSrc(m.logo);if(logo){const im=document.createElement('img');im.className='logo';im.src=logo;im.alt=m.name||'logo';c.append(im)}c.append(el('div',m.name||m.id),el('div','فئات السحب:'));(Array.isArray(m.tiers)?m.tiers:[]).forEach(t=>c.append(el('div',Number(t.coins).toLocaleString('en-US')+' نقطة = '+(t.displayLabel||'—'))));c.append(el('div',m.enabled?'مفعّلة':'متوقفة','badge'));const a=el('div','','actions');[['تعديل',()=>editMethod(m)],[m.enabled?'إيقاف':'تفعيل',()=>toggle('withdrawMethods',m.id,!m.enabled)],['حذف',()=>remove('withdrawMethods',m.id)]].forEach(([t,f],i)=>{const b=el('button',t,'btn '+(i===2?'danger':''));b.onclick=f;a.append(b)});c.append(a);l.append(c)})}
-function setMethodImage(v){const s=imgSrc(v),p=$('methodLogoPreview');if(/^data:/.test(s)){methodImg=s;$('methodLogo').value=''}else{methodImg='';$('methodLogo').value=s}if(s){p.src=s;p.hidden=false}else{p.removeAttribute('src');p.hidden=true}}
+function setMethodImage(v){const s=imgSrc(v),p=$('methodLogoPreview');if(/^data:/.test(s)){methodImg=s;$('methodLogo').value=''}else{methodImg='';$('methodLogo').value=s}if(s){p.src=s;p.hidden=false}else{p.removeAttribute('src');p.hidden=true}syncLogoDel()}
 function openMethodSheet(){$('methodForm').classList.add('sheet-open');document.body.style.overflow='hidden';$('methodForm').scrollTop=0}
 function closeMethodSheet(){$('methodForm').classList.remove('sheet-open');document.body.style.overflow=''}
 function editMethod(m){$('methodId').value=m.id;$('methodName').value=m.name||'';setMethodImage(m.logo||'');$('methodEnabled').checked=!!m.enabled;$('methodTitle').textContent='تعديل طريقة سحب';$('tierRows').replaceChildren();(Array.isArray(m.tiers)?m.tiers:[]).forEach(t=>addTierRow(t.coins,t.displayLabel,t));if(!m.tiers?.length)addTierRow(m.minimumWithdrawal||'','');openMethodSheet()}
@@ -1801,6 +1803,7 @@ function updatePostbackBox(){
 providerSelect.addEventListener('change',()=>{const n=providerSelect.value;$('wallCustomProvider').classList.toggle('hidden',n!=='Custom');const cur=$('wallName').value.trim();if(n&&n!=='Custom'&&(!cur||cur===lastAutoName))$('wallName').value=n;lastAutoName=n;applyPreset(n&&n!=='Custom'?n:(n?'Custom':''))});
 $('wallCustomProvider').addEventListener('change',()=>{const n=$('wallCustomProvider').value.trim();if(n&&!$('wallName').value.trim())$('wallName').value=n});
 $('wallUrl').addEventListener('input',e=>{if(e.isTrusted)urlManual=true});
+function syncLogoDel(){const p=$('wallLogoPreview'),b=$('wallLogoDel');if(b)b.hidden=p.hidden}
 function setWallImage(v){const s=imgSrc(v),p=$('wallLogoPreview');if(/^data:/.test(s)){wallImg=s;$('wallLogo').value=''}else{wallImg='';$('wallLogo').value=s}if(s){p.src=s;p.hidden=false}else{p.removeAttribute('src');p.hidden=true}}
 function renderWalls(){
  const l=$('wallList');l.replaceChildren();if(!walls.length)l.append(el('div','لا توجد جدران عروض.','empty'));
@@ -1820,23 +1823,27 @@ async function markSavedSecret(wallId){const st=$('secretState');st.textContent=
 function editWall(w){
  $('wallId').value=w.id;setProviderUI(w.provider||'');savedSecret='';
  applyPreset(providerSelect.value&&providerSelect.value!=='Custom'?providerSelect.value:(providerSelect.value?'Custom':''),w.keys||{});
- $('wallBadge').value=w.badge||'';$('wallName').value=w.name||'';lastAutoName=w.provider||'';$('wallDesc').value=w.description||'';setWallImage(w.logo||'');
+ $('wallName').value=w.name||'';lastAutoName=w.provider||'';$('wallDesc').value=w.description||'';setWallImage(w.logo||'');
  $('wallUrl').value=typeof w.url==='string'?w.url:'';urlManual=true;
  if(['key','md5','sha256','hmac','tapjoy'].includes(w.verify))$('wallVerify').value=w.verify;
  if(w.macros)setMacros(w.macros);
- $('wallSecret').value='';$('wallEnabled').checked=!!w.enabled;$('wallTitle').textContent='تعديل جدار عروض';$('wallMsg').textContent='';
+ $('wallSecret').value='';$('wallEnabled').checked=!!w.enabled;$('wallTitle').textContent='تعديل جدار عروض';$('wallMsg').textContent='';wallLogoClear=false;$('wizPb').checked=true;
  updatePostbackBox();markSavedSecret(w.id);$('wallTitle').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function resetWall(){['wallId','wallName','wallUrl','wallDesc','wallSecret','wallBadge'].forEach(x=>$(x).value='');setWallImage('');setProviderUI('');$('wallEnabled').checked=false;$('wallTitle').textContent='إضافة جدار عروض';$('wallMsg').textContent='';$('secretState').textContent='';newWallId();savedSecret='';lastAutoName='';urlManual=false;$('wallSecret').type='password';$('wallVerify').value='key';setMacros(GEN_MAC);renderKeyInputs('',null);showGuide('');updatePostbackBox()}
+function resetWall(){$('wizPb').checked=false;wallLogoClear=false;['wallId','wallName','wallUrl','wallDesc','wallSecret'].forEach(x=>$(x).value='');setWallImage('');setProviderUI('');$('wallEnabled').checked=false;$('wallTitle').textContent='إضافة جدار عروض';$('wallMsg').textContent='';$('secretState').textContent='';newWallId();savedSecret='';lastAutoName='';urlManual=false;$('wallSecret').type='password';$('wallVerify').value='key';setMacros(GEN_MAC);renderKeyInputs('',null);showGuide('');updatePostbackBox()}
 $('cancelWall').onclick=resetWall;
 $('copyPostback').onclick=()=>copyText($('postbackUrl').textContent,$('copyPostback'));
 $('genSecret').onclick=()=>{$('wallSecret').type='text';$('wallSecret').value=randomSecret();updatePostbackBox();$('wallMsg').textContent='تم توليد مفتاح جديد — احفظ الجدار ثم حدّث رابط Postback في لوحة المزوّد.';$('wallMsg').className='muted'};
-bindImagePicker('wallLogoFile','wallLogoPreview',512,'wallMsg',d=>{wallImg=d;$('wallLogo').value=''});
+bindImagePicker('wallLogoFile','wallLogoPreview',512,'wallMsg',d=>{wallImg=d;$('wallLogo').value='';$('wallMsg').textContent='✓ تم اختيار الصورة';$('wallMsg').className='success';syncLogoDel()});
+$('wallLogoDel').onclick=()=>{setWallImage('');wallLogoClear=true};
+$('wallLogo').addEventListener('input',()=>{const v=validUrl($('wallLogo').value.trim()),p=$('wallLogoPreview');if(v){wallImg='';p.src=v;p.hidden=false}else if(!$('wallLogo').value.trim()&&!wallImg){p.hidden=true}syncLogoDel()});
 ['wallMUid','wallMAmt','wallMTx','wallMSig','wallSecret'].forEach(i=>$(i).addEventListener('input',updatePostbackBox));
 $('wallVerify').addEventListener('change',()=>{showGuide(providerSelect.value);updatePostbackBox()});
 resetWall();
+
 $('saveWall').onclick=async()=>{
- const msg=(t,c)=>{$('wallMsg').textContent=t;$('wallMsg').className=c};
+ const msg=(t,c)=>{$('wallMsg').textContent=(c==='error'?'⛔ ':'')+t;$('wallMsg').className=c};
+ if(!window.__wzAll())return;
  const id=$('wallId').value,provider=currentProvider(),c=cfg(providerSelect.value),keys=readKeys(),secret=$('wallSecret').value.trim();
  if(!provider)return msg('اختر مزوّد جدار العروض.','error');
  const missing=c.ids.filter(x=>!keys[x[0]]);if(missing.length)return msg('أدخل: '+missing.map(x=>x[1]).join('، ')+'.','error');
@@ -1845,8 +1852,8 @@ $('saveWall').onclick=async()=>{
  const name=$('wallName').value.trim()||provider,url=validUrl($('wallUrl').value.trim()),lr=$('wallLogo').value.trim(),logo=wallImg||validUrl(lr),verify=$('wallVerify').value;
  if(!url||!/^https:\/\//i.test(url))return msg('رابط الجدار غير صحيح (يجب أن يبدأ بـ https).','error');
  if(lr&&!logo)return msg('رابط الصورة غير صالح.','error');
- const data={name,url,provider,description:$('wallDesc').value.trim(),rate:1,verify,keys,macros:readMacros(),integrationType:'postback',badge:$('wallBadge').value.trim().slice(0,18),enabled:$('wallEnabled').checked,updatedAt:serverTimestamp()};
- if(logo)data.logo=logo;
+ const data={name,url,provider,description:$('wallDesc').value.trim(),rate:1,verify,keys,macros:readMacros(),integrationType:'postback',badge:deleteField(),enabled:$('wallEnabled').checked,updatedAt:serverTimestamp()};
+ if(logo)data.logo=logo;else if(wallLogoClear&&id)data.logo=deleteField();wallLogoClear=false;
  try{
   let savedId=id||pendingWallId;
   if(!savedId)return msg('تعذّر إنشاء معرّف للجدار.','error');
@@ -1875,7 +1882,7 @@ const steps=[...form.querySelectorAll(':scope>.step')];if(steps.length<5)return;
 const INFO=[
  ['اختر المزوّد','<b>ما هذه الخطوة؟</b> المزوّد هو الشركة التي توفّر لك جدار العروض (مثل CPX وTapjoy وBitLabs وLootably…).<ol><li>أنشئ حسابًا كناشر (Publisher) في موقع المزوّد وأضف تطبيقًا جديدًا هناك.</li><li>اختر هنا اسم المزوّد من القائمة، وسيجهّز التطبيق تلقائيًا الرابط ونوع التحقق وأسماء المتغيرات.</li><li>إن لم تجده في القائمة اختر «Custom» واكتب اسمه.</li></ol>'],
  ['مفاتيح المزوّد','<b>ما هذه الخطوة؟</b> المفاتيح هي بيانات تعطيك إياها لوحة المزوّد بعد إنشاء التطبيق.<ol><li>انسخ <b>App ID</b> (أو Publisher/Placement ID) والصقه في الحقل الظاهر.</li><li>انسخ <b>Secret Key</b> (المفتاح السري) والصقه في خانته؛ يُحفظ في الخادم ولا يراه المستخدمون.</li><li>رابط الجدار يُبنى لك تلقائيًا ويمكنك تعديله عند الحاجة.</li></ol>إن لم يعطك المزوّد مفتاحًا سريًا استخدم زر التوليد في الإعدادات المتقدمة بالخطوة 4.'],
- ['شكل الجدار','<b>ما هذه الخطوة؟</b> هنا تحدد كيف يظهر الجدار للمستخدم داخل التطبيق.<ol><li><b>الاسم الظاهر</b>: بالإنجليزية يفضّل، مثل CPX.</li><li><b>شارة</b> صغيرة اختيارية فوق البطاقة. (شكل كل البطاقات يُختار من «إعدادات تطبيق المستخدم» تحت السمات.)</li><li><b>الوصف</b> القصير (اختياري).</li><li><b>الصورة</b>: ارفع شعار الجدار من جهازك أو ضع رابط صورة.</li></ol>'],
+ ['شكل الجدار','<b>ما هذه الخطوة؟</b> هنا تحدد كيف يظهر الجدار للمستخدم داخل التطبيق.<ol><li><b>الاسم الظاهر</b>: بالإنجليزية يفضّل، مثل CPX.</li><li>شكل كل البطاقات يُختار من «إعدادات تطبيق المستخدم» تحت السمات.</li><li><b>الوصف</b> القصير (اختياري).</li><li><b>الصورة</b>: ارفع شعار الجدار من جهازك أو ضع رابط صورة.</li></ol>'],
  ['رابط Postback','<b>ما هذه الخطوة؟</b> Postback هو الرابط الذي يستدعيه المزوّد عند إكمال المستخدم عرضًا ليصل الرصيد تلقائيًا.<ol><li>اضغط «نسخ الرابط».</li><li>افتح لوحة المزوّد وابحث عن <b>Postback / Callback URL</b> والصق الرابط هناك.</li><li>لا تغيّر أسماء المتغيرات التي بين الأقواس.</li></ol>إن ظهر لاحقًا في السجل «invalid signature» فالمفتاح السري غير مطابق.'],
  ['التفعيل والحفظ','<b>آخر خطوة:</b> فعّل الجدار ليظهر للمستخدمين ثم اضغط «حفظ الجدار».<ul><li>افتح تطبيق المستخدم، ادخل الجدار وأكمل عرضًا بسيطًا.</li><li>تأكد أن النقاط وصلت للرصيد.</li></ul>'],
 ];
@@ -1887,14 +1894,25 @@ steps.forEach((sp,i)=>{
  const box=el('div','','wz-info');box.innerHTML='<b>الخطوة '+(i+1)+' من '+steps.length+' — '+INFO[i][0]+'</b><br>'+INFO[i][1];(head||sp).after(box);
  const nav=el('div','','wz-nav');
  if(i>0){const b=el('button','→ السابق','btn');b.type='button';b.onclick=()=>go(i-1);nav.append(b)}
- if(i<steps.length-1){const b=el('button','التالي ←','primary');b.type='button';b.onclick=()=>{const msg=check(i);if(msg){alert(msg);return}go(i+1)};nav.append(b)}
+ if(i<steps.length-1){const b=el('button','التالي ←','primary');b.type='button';b.onclick=()=>{const msg=check(i);if(msg){showErr(i,msg);return}showErr(i,'');go(i+1)};nav.append(b)}
  sp.append(nav);
 });
-function check(i){if(i===0&&!$('wallProvider').value)return 'اختر المزوّد أولًا.';if(i===2&&!$('wallName').value.trim())return 'اكتب الاسم الظاهر للمستخدم.';return ''}
+function showErr(i,m){let e=steps[i].querySelector(':scope>.wz-err');if(!e){e=el('p','','error wz-err');e.setAttribute('role','alert');steps[i].append(e)}e.textContent=m?'⛔ الخطوة '+(i+1)+': '+m:'';e.style.fontWeight='bold';if(m){try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}}
+function check(i){
+ try{
+ if(i===0){if(!currentProvider())return 'اختر مزوّد جدار العروض أولًا.';return ''}
+ if(i===1){const c=cfg(providerSelect.value),k=readKeys(),miss=c.ids.filter(x=>!k[x[0]]);if(miss.length)return 'أدخل: '+miss.map(x=>x[1]).join('، ')+'.';
+  if(c.secret==='required'&&!$('wallSecret').value.trim()&&!savedSecret)return 'أدخل '+(c.secretName||'المفتاح السري')+' من لوحة المزوّد.';
+  rebuildUrl();const u=validUrl($('wallUrl').value.trim());if(!u||!/^https:\/\//i.test(u))return 'رابط الجدار غير صحيح — يجب أن يبدأ بـ https.';return ''}
+ if(i===2){if(!$('wallName').value.trim())return 'اكتب الاسم الظاهر للمستخدم.';const lr=$('wallLogo').value.trim();if(lr&&!validUrl(lr))return 'رابط الصورة غير صالح.';return ''}
+ if(i===3){updatePostbackBox();if($('postbackBox').classList.contains('hidden'))return 'رابط Postback لم يظهر — أكمل الخطوتين 1 و2.';if(!$('wizPb').checked)return 'انسخ رابط Postback وضعه في لوحة المزوّد ثم علّم المربع «نسخت الرابط».';return ''}
+ }catch(e){return 'حدث خطأ غير متوقع: '+e.message}
+ return ''}
+window.__wzAll=function(){for(let i=0;i<4;i++){const m=check(i);if(m){go(i);showErr(i,m);return false}}return true};
 function go(n){cur=Math.max(0,Math.min(steps.length-1,n));steps.forEach((sp,i)=>sp.classList.toggle('wz-hide',i!==cur));[...bar.children].forEach((d,i)=>{d.className=i===cur?'on':i<cur?'done':''});form.scrollIntoView({block:'start',behavior:'smooth'})}
 go(0);
 const _e=editWall;editWall=function(w){_e(w);go(0)};const _r=resetWall;resetWall=function(){_r();go(0)};
-$('cancelWall').addEventListener('click',()=>go(0));
+$('cancelWall').addEventListener('click',()=>go(0));$('copyPostback').addEventListener('click',()=>{$('wizPb').checked=true});
 })();
 
 /* alert center: duplicate-ID alerts, withdrawal hiding rule, radar, device notifications */
