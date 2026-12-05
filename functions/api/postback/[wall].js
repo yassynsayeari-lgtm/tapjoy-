@@ -109,18 +109,28 @@ export const onRequest = handler(async ({ request, env, params: routeParams, wai
       if (cfg && cfg.lockOn === true && mins > 0 && mins <= 1440 && last > 0 && nowMs - last <= mins * 60000 && !(await accountByUid(env, uid))) fast = cfg.lockAction === 'ban' ? 'ban' : 'hide';
     }
   } catch (e) { console.error('speed check failed', e); }
+  // المرتبطون بمميز: إذا أنجز مستوى خلال دقيقة (أو الحد المحدد) من المستوى السابق لا تُحوَّل نقاطه إلى حساب المميز.
+  let vipSkip = false;
+  try {
+    if (fwd) {
+      const cfg2 = await getDoc(env, 'settings/wdHide'), vm = cfg2 && cfg2.vipFastMin != null ? Number(cfg2.vipFastMin) : 1, lastV = Number(ud && ud.lastLevelMs) || 0;
+      if (!(cfg2 && cfg2.vipFastOn === false) && vm > 0 && lastV > 0 && nowMs - lastV <= vm * 60000) vipSkip = true;
+    }
+  } catch (e) { console.error('vip speed check failed', e); }
   const fastSet = [[['lastLevelMs'], nowMs], ...(fast === 'hide' ? [[['wdHidden'], true], [['wdHiddenAt'], nowMs]] : []), ...(fast === 'ban' ? [[['banned'], true], [['banReason'], 'fast_levels'], [['wdHiddenAt'], nowMs]] : [])];
   const txDoc = `offer_${wallId}_${txid.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 150)}`;
   const r = await commit(env, [
     write(env, `transactions/${txDoc}`, {
       set: [[['uid'], uid], [['type'], 'offer'], [['coins'], coins], [['wallId'], wallId], [['wallName'], clean(wall.name)],
-        [['provider'], clean(wall.provider)], [['txid'], txid], [['amount'], amount], [['rate'], rate],
+        [['provider'], clean(wall.provider)], [['txid'], txid], ...(vipSkip ? [[['vipSkipped'], true]] : []), [['amount'], amount], [['rate'], rate],
         ...(offerId ? [[['offerId'], offerId]] : []), ...(offerName ? [[['offerName'], offerName]] : []), ...(offerImage ? [[['offerImage'], offerImage]] : []),
         ...(Number.isFinite(offerTotalRaw) && offerTotalRaw > 0 ? [[['offerTotal'], Math.min(MAX_POINTS, Math.round(offerTotalRaw * rate))]] : [])],
       ts: [['createdAt']], exists: false,
     }),
-    ...(fwd
-      ? [write(env, `users/${uid}`, { inc: [[['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], [['forwardedPoints'], coins]], ts: [['lastOfferAt']], exists: true }),
+    ...(fwd && vipSkip
+      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerCount'], 1]], ts: [['lastOfferAt']], exists: true })]
+      : fwd
+      ? [write(env, `users/${uid}`, { set: [[['lastLevelMs'], nowMs]], inc: [[['offerPoints'], coins], [['offerCount'], 1], [['wallPoints', wallId], coins], [['forwardedPoints'], coins]], ts: [['lastOfferAt']], exists: true }),
          write(env, `vipAccounts/${fwd}`, { inc: [[['points'], coins]], ts: [['updatedAt']], exists: true }),
          write(env, `vipAccounts/${fwd}/members/${uid}`, { set: [[['uid'], uid], [['referred'], true]], inc: [[['total'], coins]], ts: [['lastAt']] }),
          write(env, `vipTransfers/fw_${txDoc}`.slice(0, 200), { set: [[['number'], fwd], [['uid'], uid], [['publicId'], 'YJ-' + uid.slice(0, 8).toUpperCase()], [['points'], coins], [['auto'], true]], ts: [['createdAt']], exists: false })]
