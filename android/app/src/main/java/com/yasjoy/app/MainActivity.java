@@ -85,6 +85,7 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void enrollBio(String uid) { runOnUiThread(() -> enrollFingerprint(uid)); }
             @JavascriptInterface public void verifyBio() { runOnUiThread(MainActivity.this::verifyFingerprint); }
             @JavascriptInterface public void clearBio() { getSharedPreferences("yj", MODE_PRIVATE).edit().remove("bioUid").apply(); }
+            @JavascriptInterface public void tapjoyShow(String sdkKey, String uid, String placement) { runOnUiThread(() -> TapjoyHelper.show(MainActivity.this, web, sdkKey, uid, placement)); }
             @JavascriptInterface public void pushToken() { runOnUiThread(MainActivity.this::sendPushToken); }
         }, "YasjoyNative");
         web.setWebChromeClient(new WebChromeClient());

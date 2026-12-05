@@ -343,6 +343,12 @@ document.getElementById('offerTermsCheck').addEventListener('change',e=>document
 document.getElementById('offerTermsGate').addEventListener('click',e=>{if(e.target.id==='offerTermsGate'){pendingOffer=null;document.getElementById('offerTermsGate').hidden=true;document.body.style.overflow=''}});
 document.getElementById('offerTermsContinue').addEventListener('click',()=>{if(!pendingOffer||!document.getElementById('offerTermsCheck').checked)return;const target=pendingOffer;try{localStorage.setItem(OFFER_TERMS_KEY,'v1')}catch(e){}document.getElementById('offerTermsGate').hidden=true;document.body.style.overflow='';startOffer(target)});
 function openWallViewer(t){
+ if(/^https:\/\/[^/]+\/tapjoy-sdk\?/i.test(t.url||'')){
+  if(!(window.YasjoyNative&&window.YasjoyNative.tapjoyShow)){alert('This offer wall works inside the YASJOY Android app only.');return}
+  let q;try{q=new URL(t.url).searchParams}catch(e){return}
+  window.__tjResult=function(r){const m={bad_config:'Offer wall is not configured yet.',connect_failed:'Could not connect to the offer wall. Please try again.',request_failed:'Offers could not be loaded. Please try again later.',no_content:'No offers are available right now. Please try again later.',unsupported:'This offer wall works inside the YASJOY Android app only.'};if(m[r])alert(m[r])};
+  window.YasjoyNative.tapjoyShow(q.get('sdk')||'',window.getYasjoyUid(),q.get('placement')||'offerwall');return;
+ }
  const viewer=document.getElementById('wallViewer'),frame=document.getElementById('wallFrame'),splash=document.getElementById('wallSplash'),finalUrl=buildWallUrl(t.url);
  document.getElementById('wallTitle').textContent=t.name;document.getElementById('wallExternal').href=finalUrl;document.getElementById('wallSplashName').textContent=t.name;
  const logoBox=document.getElementById('wallSplashLogo');logoBox.replaceChildren();
