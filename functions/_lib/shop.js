@@ -101,6 +101,7 @@ export async function verifyShopIdToken(env, request) {
   });
   const body = await res.json().catch(() => ({})), u = body.users && body.users[0];
   if (!res.ok || !u || !u.localId || u.disabled) throw new HttpError(401, 'YAS SHOP sign-in is invalid or expired');
+  if (u.emailVerified !== true) throw new HttpError(403, 'Verify your YAS SHOP email before linking this account');
   return { uid: u.localId, email: u.email || '', name: u.displayName || '' };
 }
 export async function getShopUser(env, uid) {
