@@ -1,0 +1,34 @@
+name: YASJOY VIP bridge checks
+on:
+  push:
+    branches: [feature/yas-shop-vip-integration]
+    paths:
+      - 'functions/**'
+      - 'acct-7k2m.html'
+      - 'admin.html'
+      - '.github/workflows/vip-checks.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'acct-7k2m.html'
+      - 'admin.html'
+      - '.github/workflows/vip-checks.yml'
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Cloudflare module syntax
+        run: |
+          find functions -type f -name '*.js' -print0 | while IFS= read -r -d '' f; do
+            node --input-type=module --check < "$f"
+          done
+      - name: Check VIP page module scripts
+        run: |
+          node -e 'const fs=require("fs"); const s=fs.readFileSync("acct-7k2m.html","utf8"); const ms=[...s.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/g)].filter(x=>/type=["\\x27]module["\\x27]/i.test(x[1])); if(!ms.length) process.exit(2); ms.forEach(x=>process.stdout.write(x[2]+"\\n;"));' | node --input-type=module --check
