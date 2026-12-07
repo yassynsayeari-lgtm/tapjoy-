@@ -2,10 +2,10 @@
 import { getDoc, getDocMeta, queryEq, commit, write, HttpError, timingSafeEqual, sha256Hex } from './fb.js';
 
 export const NUM_RE = /^\d{6,12}$/;
-// 1 USD = 1000 points, always shown with 2 decimals (truncated to whole cents), e.g. 12500 -> $12.50
+// 1 USD = 1,000 points. Keep the exact thousandth-dollar amount visible.
 export const usd = (points) => {
-  const cents = Math.floor(Math.max(0, Math.floor(Number(points) || 0)) / 10);
-  return '$' + (cents / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const amount = Math.floor(Math.max(0, Math.floor(Number(points) || 0))) / 1000;
+  return String.raw`$${amount.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
 };
 export const rid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
 export const cleanNumber = (v) => {
@@ -81,12 +81,13 @@ export { getDocMeta };
 /* ---- categories (wallet types) managed by the admin in vipMethods; "Personal" is built in and needs no ID ---- */
 export const PERSONAL = { id: 'personal', name: 'Personal', requiresId: false, idLabel: '' };
 export const NONE = { id: 'none', name: 'None', requiresId: false, idLabel: '' };
+export const YAS_SHOP = { id: 'yas-shop', name: 'YAS SHOP', requiresId: true, idLabel: 'YAS SHOP VIP number', builtin: true };
 export async function listMethods(env) {
   const rows = await queryEq(env, 'vipMethods', 'kind', 'method', 200);
   const m = rows.filter((x) => x.data.enabled !== false && x.data.name)
     .map((x) => ({ id: x.id, name: String(x.data.name), requiresId: x.data.requiresId !== false, idLabel: String(x.data.idLabel || ''), order: Number(x.data.order) || 0 }))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
-  return [PERSONAL, NONE, ...m.map(({ order, ...r }) => r)];
+  return [PERSONAL, NONE, YAS_SHOP, ...m.map(({ order, ...r }) => r)];
 }
 /** Resolves the chosen category and its ID (wallet number); throws friendly errors. */
 export async function pickMethod(env, methodId, walletNumber) {

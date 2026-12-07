@@ -808,7 +808,7 @@ body.onhome .menu-risk .mrow b{color:#150d00}
 <button type="button" class="menu menu-users" data-panel="users" aria-label="المستخدمون" aria-expanded="false" onclick="openPanel('users')"><span class="menu-icon">👥</span><span class="menu-copy"><strong>المستخدمون</strong><small>بحث · رصيد · آخر نشاط · حظر</small></span><span class="mstats"><span class="mrow"><i>إجمالي المستخدمين</i><b id="mUt">0</b></span><span class="mrow"><i>المحظورون</i><b id="mUb">0</b></span><span class="mrow"><i>متصل الآن</i><b id="mUo">0</b></span></span><span class="mart"></span><span class="mcta">إدارة المستخدمين<em>‹</em></span></button>
 <button type="button" class="menu menu-points" data-panel="points" aria-label="النقاط" aria-expanded="false" onclick="openPanel('points')"><span class="menu-icon">💎</span><span class="menu-copy"><strong>النقاط</strong><small>نقاط · دول · جدران · عروض</small></span><span class="mstats"><span class="mrow"><i>نقاط الجدران</i><b id="mPp">0</b></span><span class="mrow"><i>عروض منجزة</i><b id="mPo">0</b></span><span class="mrow"><i>مستخدمون نشطون</i><b id="mPu">0</b></span></span><span class="mart"></span><span class="mcta">إدارة النقاط<em>‹</em></span></button>
 <button type="button" class="menu menu-methods" data-panel="methods" aria-label="إعدادات تطبيق المستخدم" aria-expanded="false" onclick="openPanel('methods')"><span class="menu-icon">🎨</span><span class="menu-copy"><strong>تصميم تطبيق المستخدم</strong><small>السمات · طرق السحب</small></span><span class="mstats"><span class="mrow"><i>التصاميم الثابتة</i><b id="mDt">0</b></span><span class="mrow"><i>طرق السحب</i><b id="mDm">0</b></span><span class="mrow"><i>الجدران</i><b id="mDw">0</b></span></span><span class="mart"></span><span class="mcta">إدارة التصميم<em>‹</em></span></button>
-<button type="button" class="menu menu-vip" data-panel="vip" aria-label="المميزون" aria-expanded="false" onclick="openPanel('vip')"><span class="menu-icon">👑</span><span class="menu-copy"><strong>المميزون</strong><small id="vipMenuSub">نقاط · حسابات · فواتير</small></span><span class="mstats"><span class="mrow"><i>حساب لديه نقاط مستحق</i><b id="mVn">0</b></span></span><span class="mart"></span><span class="mcta">إدارة المميزين<em>‹</em></span></button>
+<button type="button" class="menu menu-vip" data-panel="vip" aria-label="المميزون" aria-expanded="false" onclick="openPanel('vip')"><span class="menu-icon">👑</span><span class="menu-copy"><strong>المميزون</strong><small id="vipMenuSub">نقاط · حسابات · فواتير · YAS SHOP</small></span><span class="mstats"><span class="mrow"><i>حساب لديه نقاط مستحق</i><b id="mVn">0</b></span><span class="mrow"><i>تحويلات YAS SHOP</i><b id="mShopTransfers">0</b></span><span class="mrow"><i>تحويلات معلّقة</i><b id="mShopPending">0</b></span></span><span class="mart"></span><span class="mcta">إدارة المميزين والتحويلات<em>‹</em></span></button>
 <button type="button" class="menu menu-walls" data-panel="walls" aria-label="جدران العروض" aria-expanded="false" onclick="openPanel('walls')"><span class="menu-icon">🎁</span><span class="menu-copy"><strong>جدران العروض</strong><small>المزوّدون · الروابط · الشعارات · الإعدادات</small></span><span class="mstats"><span class="mrow"><i>المزودون</i><b id="mLw">0</b></span><span class="mrow"><i>العروض الفعالة</i><b id="mLe">0</b></span></span><span class="mart"></span><span class="mcta">إدارة جدران العروض<em>‹</em></span></button>
 <button type="button" class="menu menu-risk" data-panel="risk" aria-label="الخطر" aria-expanded="false" onclick="openPanel('risk')"><span class="menu-icon">🛡️</span><span class="menu-copy"><strong>الخطر</strong><small>غرفة المراقبة · غرفة التحكم · الإعدادات</small></span><span class="mstats"><span class="mrow"><i>الحالات الخطرة</i><b id="mRb">0</b></span><span class="mrow"><i>عمليات الخطر</i><b id="mRo">0</b></span><span class="mrow"><i>معدل الأمان</i><b id="mRs">0</b></span></span><span class="mart"></span><span class="mcta">مركز الحماية الشامل<em>‹</em></span></button>
 </div>
@@ -817,8 +817,9 @@ body.onhome .menu-risk .mrow b{color:#150d00}
 <section id="methods" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button><h2>إعدادات تطبيق المستخدم</h2><div class="step" id="themeBox"><div class="step-h">🎨 سمات تطبيق المستخدم</div><p class="muted">اختر شكل تطبيق المستخدم بالكامل (ألوان ونقوش). «الكلاسيكي» هو الشكل الحالي بدون تغيير. تصميم تطبيق المسؤول ثابت ولا يتغير مع السمة.</p><div class="theme-grid" id="themeGrid"></div><p id="themeMsg" class="muted"></p></div><div class="step" id="shapeBox"><div class="step-h">🖼️ تصاميم تطبيق المستخدم</div><p class="muted">ستة تصاميم كاملة ثابتة (صورة تطبيق المستخدم كاملة). مستقلة عن السمات ولا تتأثر بها. اضغط «بدون تصميم» للعودة للسمة.</p><div class="shape-grid dz-grid" id="shapeGrid"></div><p id="shapeMsg" class="muted"></p></div><div class="step" id="shapeBoxV"><div class="step-h">👑 تصاميم المستخدمين المرتبطين بمميز</div><p class="muted">تظهر فقط لمن أدخل كود إحالة مميز. بدون صفحة سحب.</p><div class="shape-grid dz-grid" id="shapeGridV"></div><p id="shapeMsgV" class="muted"></p></div><div class="step" id="pushBox"><div class="step-h">🔔 إرسال إشعار</div><p class="muted">يصل لهواتف المستخدمين الذين ثبّتوا التطبيق وفعّلوا الإشعارات.</p><input id="pushTitle" placeholder="عنوان الإشعار" maxlength="80"><textarea id="pushBody" placeholder="نص الإشعار" maxlength="300" rows="3"></textarea><select id="pushTarget"><option value="users">كل المستخدمين</option><option value="vip">حسابات المميزين</option><option value="admins">تطبيق المسؤول</option></select><button type="button" id="pushSend" class="primary">إرسال الإشعار</button><p id="pushMsg" class="muted"></p></div><h3>💰 طرق السحب</h3><button type="button" id="addMethodBtn" class="primary">＋ إضافة طريقة سحب</button><div class="form" id="methodForm"><button type="button" class="back" id="closeMethodSheet">✕ إغلاق</button><h3 id="methodTitle">إضافة طريقة سحب</h3><input id="methodId" type="hidden"><label>اسم طريقة السحب</label><input id="methodName" placeholder="Binance أو PayPal"><label>صورة الشعار (ارفعها من جهازك)</label><input id="methodLogoFile" type="file" accept="image/*"><img id="methodLogoPreview" class="logo-preview" hidden alt=""><label>أو رابط الصورة (اختياري)</label><input id="methodLogo" type="url" placeholder="https://..." dir="ltr"><h3>فئات السحب</h3><p class="muted">أدخل عدد النقاط والنص الذي سيظهر للمستخدم. صورة الشعار تبقى منفصلة.</p><p class="muted">لكل فئة ثلاث خانات: <b>النقاط</b> التي تُخصم، و<b>المبلغ</b> (مثل 0.25 أو 5) وهو نفسه النص الظاهر للمستخدم ونفسه المبلغ المستحق في طلبات السحب، و<b>العملة</b> (الافتراضي $ ويمكنك كتابة US أو غيره). لا يوجد حد لعدد الفئات: اضغط «＋ إضافة فئة» كما تشاء ثم احفظ.</p><div id="tierRows"></div><button type="button" id="addTier" class="btn">＋ إضافة فئة</button><label class="check"><input id="methodEnabled" type="checkbox" checked> مفعّلة</label><button id="saveMethod" class="primary">حفظ طريقة السحب والفئات</button><button id="cancelMethod" class="btn">إلغاء</button><p id="methodMsg" class="muted"></p></div><div id="methodList"></div></section>
 <section id="vip" class="panel"><button class="back" onclick="goHome()">← القائمة الرئيسية</button>
 <div class="vip-hero"><div class="vip-crown">👑</div><div><h2>المميزون</h2><p>الحسابات · الفواتير · الفئات</p></div></div>
-<div class="vip-totals"><div><small>الحسابات</small><b id="vipTotAcc">0</b></div><div><small>مستحق للدفع</small><b id="vipTotUsd">$0.00</b></div><div><small>مدفوع</small><b id="vipTotPaid">$0.00</b></div></div>
-<div class="tabs"><button class="tab active" onclick="vipTab('accounts',this)">الحسابات</button><button class="tab" onclick="vipTab('invoices',this)">الفواتير</button><button class="tab" onclick="vipTab('cats',this)">الفئات</button></div>
+<div class="vip-totals"><div><small>الحسابات</small><b id="vipTotAcc">0</b></div><div><small>مستحق للدفع</small><b id="vipTotUsd">$0.000</b></div><div><small>مدفوع</small><b id="vipTotPaid">$0.000</b></div></div>
+<div class="vip-totals" style="margin-top:10px"><div><small>تحويلات YAS SHOP المكتملة</small><b id="shopTotCount">0</b></div><div><small>النقاط المحوّلة إلى المتجر</small><b id="shopTotPoints">0</b></div><div><small>المبلغ المضاف إلى المحافظ</small><b id="shopTotUsd">$0.000</b></div><div><small>قيد المعالجة</small><b id="shopTotPending">0</b></div></div>
+<div class="tabs"><button class="tab active" onclick="vipTab('accounts',this)">الحسابات</button><button class="tab" onclick="vipTab('invoices',this)">الفواتير</button><button class="tab" onclick="vipTab('cats',this)">الفئات</button><button class="tab" onclick="vipTab('shop',this)">تحويلات YAS SHOP</button></div>
 <input id="vipSearch" placeholder="🔎 بحث بالاسم أو الرقم أو الإيميل" style="margin:8px 0">
 <div id="vipList"></div></section>
 <section id="risk" class="panel"><div class="wr-top" id="wrTop"><div class="wr-crown" title="المسؤول">👑</div><div class="wr-clock"><small>التاريخ والوقت</small><b id="wrClock">—</b></div><div class="wr-pill"><i></i><span id="wrPill">النظام يعمل بشكل طبيعي</span></div><div class="wr-title"><span class="ic">🛰️</span><div><h2 id="wrTitle">غرفة المراقبة</h2><small id="wrSub">مركز كشف الاحتيال وتحليل المخاطر</small></div></div><div class="wr-acts"><button type="button" id="wrMoreBtn">📋 التنبيهات والتقارير</button><button type="button" onclick="goHome()">🏠 القائمة</button></div><div class="wr-logo"><img src="/icons/logo-dark.png" alt=""><div><b>YAS<em>JOY</em></b><small>Admin Panel 👑</small></div></div></div>
@@ -926,8 +927,8 @@ function applyAdminMode(id){const mode='dark';document.documentElement.setAttrib
 function renderThemes(cur){const g=$('themeGrid');if(!g)return;g.replaceChildren();APP_THEMES.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='theme-card'+(t.mode==='light'&&t.id!=='classic'?' lt':'')+(t.id===cur?' on':'');{const L=[],S=[],R=[],Q=[];if(t.deco){L.push(t.deco);S.push('cover');R.push('no-repeat');Q.push('right top')}if(t.pat){L.push(t.pat);S.push('76px 76px');R.push('repeat');Q.push('0 0')}L.push(t.bg);S.push('cover');R.push('no-repeat');Q.push('center');b.style.backgroundImage=L.join(',');b.style.backgroundSize=S.join(',');b.style.backgroundRepeat=R.join(',');b.style.backgroundPosition=Q.join(',')}if(t.id==='classic')b.style.color='#fff';const e=el('span',t.emoji,'te'),n=el('b',t.name),m=el('small',t.id==='classic'?'الشكل الحالي':(t.mode==='dark'?'🌙 ليلية ← تطبيقك نهاري':'☀️ نهارية ← تطبيقك ليلي'));b.append(e,n,m);b.onclick=async()=>{try{$('themeMsg').textContent='جارٍ الحفظ…';await setDoc(doc(db,'settings','appTheme'),{theme:t.id,mode:t.mode,updatedAt:serverTimestamp()});$('themeMsg').textContent='✓ تم تطبيق سمة «'+t.name+'» على تطبيق المستخدم'}catch(err){$('themeMsg').textContent='تعذّر الحفظ: '+err.message}};g.append(b)})}
 function onThemeDoc(snap){const id=snap.exists()&&snap.data().theme?snap.data().theme:'classic';applyAdminMode(id);renderThemes(themeById(id).id)}
 
-let vipAcc=[],vipInv=[],vipMeth=[],vipTabSel='accounts',vipSet={enabled:true},vipNotice={},fraudSet={autoBan:false,maxScore:10,rules:null};
-const usdText=p=>'$'+(Math.floor(Math.max(0,Math.floor(Number(p)||0))/10)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let vipAcc=[],vipInv=[],vipMeth=[],shopTransfers=[],vipTabSel='accounts',vipSet={enabled:true},vipNotice={},fraudSet={autoBan:false,maxScore:10,rules:null};
+const usdText=p=>'$'+(Math.floor(Math.max(0,Math.floor(Number(p)||0)))/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
 const ptsText=p=>(Math.floor(Number(p)||0)).toLocaleString('en-US');
 const tsMillis=v=>v&&v.toMillis?v.toMillis():(v&&v.seconds?v.seconds*1000:(v?Date.parse(v)||0:0));
 const rnd=(n,digits)=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>digits?(x%10):'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')};
@@ -955,9 +956,45 @@ function renderVip(){
   const rows=[...vipInv].filter(i=>!q||[i.name,i.number,i.invoiceNo,i.method].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
   if(!rows.length)list.append(el('div','لا توجد فواتير بعد. تظهر هنا كل عملية دفع (تصفير).','empty'));
   rows.forEach(i=>{const c=el('div','','vcard gold invoice');const h=el('div','','vhead');h.append(el('div','🧾','vavatar'),(()=>{const d=el('div','','vtitle');d.append(el('h4',i.invoiceNo),el('small',displayDate(i.createdAt)));return d})(),el('span','✅ مدفوع','pill paid'));c.append(h,el('div',ptsText(i.points)+' نقطة = '+usdText(i.points),'big'),vipRow('الحساب',(i.name||'')+' · '+i.number),vipRow('المحفظة',(i.method||'—')+(i.walletNumber?' · '+i.walletNumber:'')),vipRow('عدد الحسابات وقت الدفع',String(i.accountsCount||0)));if(i.reference)c.append(vipRow('مرجع الدفع',i.reference));list.append(c)});
+ }else if(vipTabSel==='shop'){
+  renderShopTransferList(list,q);
  }else renderVipCats(list);
 }
 
+function renderShopTransferStats(){
+ const completed=shopTransfers.filter(x=>x.status==='completed'),pending=shopTransfers.filter(x=>x.status==='pending');
+ const count=completed.length;
+ const points=completed.reduce((sum,x)=>sum+(Number(x.points)||0),0);
+ const amount=completed.reduce((sum,x)=>sum+(Number(x.creditedAmount??x.amount)||0),0);
+ const fmtUsd=v=>'$'+(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
+ if($('shopTotCount'))$('shopTotCount').textContent=count.toLocaleString('en-US');
+ if($('shopTotPoints'))$('shopTotPoints').textContent=ptsText(points);
+ if($('shopTotUsd'))$('shopTotUsd').textContent=fmtUsd(amount);
+ if($('shopTotPending'))$('shopTotPending').textContent=pending.length.toLocaleString('en-US');
+ if($('mShopTransfers'))$('mShopTransfers').textContent=shopTransfers.length.toLocaleString('en-US');
+ if($('mShopPending'))$('mShopPending').textContent=pending.length.toLocaleString('en-US');
+}
+function renderShopTransferList(list,q){
+ const rows=[...shopTransfers].filter(x=>!q||[x.id,x.number,x.shopVipNumber,x.uid,x.status].some(v=>String(v||'').toLowerCase().includes(q)))
+  .sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+ if(!rows.length){list.append(el('div','لا توجد تحويلات YAS SHOP تطابق البحث.','empty'));return}
+ rows.forEach(x=>{
+  const item=el('div','','vcard gold'),head=el('div','','vhead'),title=el('div','','vtitle');
+  title.append(el('h4','تحويل YASJOY VIP → YAS SHOP'),el('small',displayDate(x.createdAt)));
+  const status=x.status==='completed'?['✓ أضيف الرصيد','paid']:x.status==='pending'?['⏳ قيد المعالجة','recov']:x.status==='refunded'?['↩ أُعيدت النقاط','susp']:['حالة: '+String(x.status||'غير معروفة'),'recov'];
+  head.append(el('div','🛍','vavatar'),title,el('span',status[0],'pill '+status[1]));
+  item.append(head);
+  const amount=Number(x.creditedAmount??x.amount)||0;
+  item.append(vipRow('النقاط المحوّلة',ptsText(x.points)+' نقطة'));
+  item.append(vipRow('المبلغ المضاف','$'+amount.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})));
+  item.append(vipRow('رقم حساب YASJOY',String(x.number||'—')));
+  item.append(vipRow('رقم VIP للمتجر',String(x.shopVipNumber||'—')));
+  item.append(vipRow('Firebase UID',String(x.uid||'—')));
+  item.append(vipRow('رقم العملية',String(x.id||'—')));
+  if(x.source)item.append(vipRow('المصدر',String(x.source)));
+  list.append(item);
+ });
+}
 function vipIssueBox(){
  const c=el('div','','vcard vissue'),lab=el('input'),b=el('button','➕ إنشاء رقم حساب جديد','primary');
  lab.placeholder='ملاحظة (اختياري) — مثل اسم الشخص';
@@ -1391,6 +1428,11 @@ unsubs.push(onSnapshot(collection(db,'withdrawMethods'),s=>{methods=s.docs.map(d
 unsubs.push(onSnapshot(doc(db,'settings','appTheme'),onThemeDoc,()=>{}));
 unsubs.push(onSnapshot(collection(db,'vipAccounts'),s=>{vipAcc=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipAccounts',e.message)));
 unsubs.push(onSnapshot(collection(db,'vipInvoices'),s=>{vipInv=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipInvoices',e.message)));
+unsubs.push(onSnapshot(query(collection(db,'shopTransfers'),orderBy('createdAt','desc'),limit(1000)),s=>{
+ shopTransfers=s.docs.map(d=>({id:d.id,...d.data()}));
+ renderShopTransferStats();
+ if(current==='vip'&&vipTabSel==='shop')renderVip();
+},e=>{console.warn('shopTransfers',e.message);if($('vipList')&&current==='vip'&&vipTabSel==='shop')$('vipList').replaceChildren(el('div','تعذّر تحميل سجل تحويلات YAS SHOP: '+e.message,'error'))}));
 unsubs.push(onSnapshot(query(collection(db,'transactions'),orderBy('createdAt','desc'),limit(3000)),s=>{const m={},full={};s.docs.forEach(d=>{const x=d.data();if(x.type==='offer'&&x.uid){const t=tsMillis(x.createdAt);if(t)(m[x.uid]=m[x.uid]||[]).push(t);(full[x.uid]=full[x.uid]||[]).push({id:d.id,...x,t})}});offerMap=m;offerTx=full;fraudTick();if(current==='points')renderPoints()},()=>{}));
 unsubs.push(onSnapshot(doc(db,'settings','acct'),s=>{const d=s.exists()?s.data():{};vipSet={enabled:d.enabled!==false};renderVip()},()=>{}));
 unsubs.push(onSnapshot(collection(db,'vipMethods'),s=>{vipMeth=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipMethods',e.message)));

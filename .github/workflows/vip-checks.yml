@@ -1,0 +1,36 @@
+name: YASJOY VIP bridge checks
+on:
+  push:
+    branches: [feature/yas-shop-vip-integration]
+    paths:
+      - 'functions/**'
+      - 'acct-7k2m.html'
+      - 'admin.html'
+      - '.github/workflows/vip-checks.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'acct-7k2m.html'
+      - 'admin.html'
+      - '.github/workflows/vip-checks.yml'
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Cloudflare module syntax
+        run: |
+          find functions -type f -name '*.js' -print0 | while IFS= read -r -d '' f; do
+            node --input-type=module --check < "$f"
+          done
+      - name: Check VIP and admin page module syntax
+        run: |
+          node -e 'const fs=require("fs"); for (const p of ["acct-7k2m.html","admin.html"]) { const s=fs.readFileSync(p,"utf8"); const tag="<script type="+String.fromCharCode(34)+"module"+String.fromCharCode(34)+">"; const start=s.indexOf(tag); const end=s.indexOf("</script>",start); if(start<0||end<0) throw new Error("module not found: "+p); fs.writeFileSync("/tmp/"+p+".mjs",s.slice(start+tag.length,end)); }'
+          node --check /tmp/acct-7k2m.html.mjs
+          node --check /tmp/admin.html.mjs

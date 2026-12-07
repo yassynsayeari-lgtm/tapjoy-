@@ -259,6 +259,12 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    // YAS SHOP wallet-transfer ledger: staff can inspect; only the server bridge can write.
+    match /shopTransfers/{id} {
+      allow read: if isStaff();
+      allow create, update, delete: if false;
+    }
+
     match /vipMethods/{id} {
       allow read, write: if isStaff();
     }
