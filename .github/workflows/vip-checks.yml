@@ -31,6 +31,6 @@ jobs:
           done
       - name: Check VIP and admin page module syntax
         run: |
-          node -e 'const fs=require("fs"); for (const p of ["acct-7k2m.html","admin.html"]) { const s=fs.readFileSync(p,"utf8"); const tag="<script type=\\"module\\">"; const start=s.indexOf(tag); const end=s.indexOf("</script>",start); if(start<0||end<0) throw new Error("module not found: "+p); fs.writeFileSync("/tmp/"+p+".mjs",s.slice(start+tag.length,end)); }'
+          node -e 'const fs=require("fs"); for (const p of ["acct-7k2m.html","admin.html"]) { const s=fs.readFileSync(p,"utf8"); const tag="<script type="+String.fromCharCode(34)+"module"+String.fromCharCode(34)+">"; const start=s.indexOf(tag); const end=s.indexOf("</script>",start); if(start<0||end<0) throw new Error("module not found: "+p); fs.writeFileSync("/tmp/"+p+".mjs",s.slice(start+tag.length,end)); }'
           node --check /tmp/acct-7k2m.html.mjs
           node --check /tmp/admin.html.mjs
