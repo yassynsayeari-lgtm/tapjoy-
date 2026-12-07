@@ -348,6 +348,11 @@ function renderShopWallet(){
   row.append(el('span',fmt(t.points)+' pts','big'),el('b',amount.toFixed(2)+' USD'));
   const label=t.state==='completed'?'✓ COMPLETED':'◷ PENDING';
   item.append(row,el('span',label,'pill '+(t.state==='completed'?'paid':'pending')),el('small',when(t.completedAt||t.createdAt)));
+  if(t.state!=='completed'&&t.transferId){
+   const retry=el('button','Retry pending transfer','copybtn');retry.type='button';
+   retry.onclick=()=>{LS.set(key,JSON.stringify({transferId:t.transferId,points:Number(t.points)||0}));renderShopWallet();say('shopTransferMsg','Enter your VIP PIN and retry this same transfer.','bad')};
+   item.append(retry);
+  }
   list.append(item);
  });
 }
