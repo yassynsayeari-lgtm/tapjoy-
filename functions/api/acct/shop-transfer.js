@@ -21,8 +21,8 @@ export const onRequest = handler(async ({ request, env }) => {
   const body = await readJson(request);
   const transferId = cleanTransferId(body.transferId);
   const points = Number(body.points);
-  if (!Number.isSafeInteger(points) || points < 1000 || points > 5000000 || points % 10 !== 0) {
-    throw new HttpError(400, 'Transfer at least 1,000 points in multiples of 10');
+  if (!Number.isSafeInteger(points) || points < 10 || points % 10 !== 0) {
+    throw new HttpError(400, 'Transfer at least 10 points in multiples of 10');
   }
   const amountUsd = amountFor(points);
   const found = await accountByUid(env, uid);
