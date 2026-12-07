@@ -400,9 +400,15 @@ async function sendShopCode(number,prefix){
  if(!/^VIP-\\d{6}$/.test(n))throw new Error('Enter a valid YAS SHOP VIP number in the format VIP-123456.');
  const j=await api('shop-link-start',{number:n});
  shopChallengeNumber=n;shopVerifiedNumber='';
+ const linked=j.linked===true||j.alreadyLinked===true;
+ if(linked){
+  shopVerifiedNumber=n;
+  $(prefix+'ShopCode').classList.add('hidden');$(prefix+'ShopCodeLabel').classList.add('hidden');$(prefix+'ShopConfirmCode').classList.add('hidden');
+  say(prefix+'ShopVerifyMsg','✓ This YAS SHOP account is already verified.','ok');
+  return;
+ }
  $(prefix+'ShopCode').classList.remove('hidden');$(prefix+'ShopCodeLabel').classList.remove('hidden');$(prefix+'ShopConfirmCode').classList.remove('hidden');
- say(prefix+'ShopVerifyMsg',j.alreadyLinked?'This YAS SHOP account is already verified.':'Code sent to '+(j.email||'the registered email')+'. It expires in 10 minutes.','ok');
- if(j.alreadyLinked)shopVerifiedNumber=n;
+ say(prefix+'ShopVerifyMsg','Code sent to '+(j.email||'the registered email')+'. It expires in 10 minutes.','ok');
 }
 async function confirmShopCode(number,code,prefix){
  const n=String(number||'').trim().toUpperCase(),v=String(code||'').trim();
