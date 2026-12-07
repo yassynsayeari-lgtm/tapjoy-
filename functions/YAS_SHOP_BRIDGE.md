@@ -10,7 +10,7 @@
 
 - Source only: `vipAccounts/{number}.points`.
 - Fixed rate: 1,000 points = USD 1.00.
-- Minimum transfer: 1,000 points.
+- Minimum transfer: 10 points (USD 0.01).
 - Transfers must be multiples of 10 points so that the resulting USD value has exact cent precision.
 - Destination: `users/{shopUid}.bal` in the existing `yas-shop` Firestore project.
 - Transfer ledger: `vipShopTransfers/{transferId}` in Tapjoy and `walletCredits/{transferId}` in YAS SHOP.
