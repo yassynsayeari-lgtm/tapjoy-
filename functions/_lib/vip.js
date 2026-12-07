@@ -99,9 +99,16 @@ export async function verifyVipPin(env, number, suppliedPin) {
     throw new HttpError(409, 'VIP PIN is not configured. Ask the admin to issue a new PIN.');
   }
   if (ok) {
-    if ((Number(acc.pinFails) || 0) > 0 || lockedUntil) {
+    // Migrate older plain-text PINs on their next successful sensitive action.
+    // Existing users keep the same PIN; only its storage format changes.
+    const set = [[['pinFails'], 0], [['pinLockedUntil'], 0]];
+    if (!acc.pinHash || !acc.pinSalt) {
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+      set.push([['pinHash'], await hashPin(salt, pin)], [['pinSalt'], salt], [['pin'], null]);
+    }
+    if ((Number(acc.pinFails) || 0) > 0 || lockedUntil || !acc.pinHash || !acc.pinSalt) {
       const r = await commit(env, [write(env, 'vipAccounts/' + number, {
-        set: [[['pinFails'], 0], [['pinLockedUntil'], 0]], exists: true, updateTime: meta.updateTime,
+        set, exists: true, updateTime: meta.updateTime,
       })]);
       if (!r.ok) throw new HttpError(409, 'VIP account changed. Please retry.');
     }
