@@ -29,6 +29,6 @@ jobs:
           find functions -type f -name '*.js' -print0 | while IFS= read -r -d '' f; do
             node --input-type=module --check < "$f"
           done
-      - name: Check VIP page module scripts
+      - name: Check VIP and admin page module syntax
         run: |
-          node -e 'const fs=require("fs"); const s=fs.readFileSync("acct-7k2m.html","utf8"); const ms=[...s.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/g)].filter(x=>/type=["\\x27]module["\\x27]/i.test(x[1])); if(!ms.length) process.exit(2); ms.forEach(x=>process.stdout.write(x[2]+"\\n;"));' | node --input-type=module --check
+          node -e 'const fs=require("fs"); for (const p of ["acct-7k2m.html","admin.html"]) { const s=fs.readFileSync(p,"utf8"); const ms=[...s.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].filter(x=>/type="module"/i.test(x[1])); if(!ms.length) throw new Error("module not found: "+p); ms.forEach(x=>process.stdout.write(x[2]+"\n;")); }' | node --input-type=module --check
