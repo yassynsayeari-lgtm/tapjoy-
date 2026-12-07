@@ -3,6 +3,7 @@
 // Creates the VIP account automatically. The Account ID is generated here; the user only chooses a 6-digit PIN.
 import { handler, json, HttpError, readJson, commit, write, mustCommit, verifyIdToken, isAlreadyExists, queryEq, getDoc } from '../../_lib/fb.js';
 import { accountByUid, cleanPin6, cleanText, pickMethod, suspension } from '../../_lib/vip.js';
+import { callShop } from '../../_lib/shop-bridge.js';
 
 const newNumber = () => {
   const a = new Uint32Array(9); crypto.getRandomValues(a);
@@ -17,6 +18,12 @@ export const onRequest = handler(async ({ request, env }) => {
   const pin = cleanPin6(b.pin);
   const name = cleanText(b.name, 2, 40, 'your name');
   const { method, walletNumber } = await pickMethod(env, b.methodId, b.walletNumber);
+  if (method.id === 'yas-shop') {
+    const link = await callShop(env, 'linkStatus', { yasjoyUid: uid, number: walletNumber });
+    if (!link.linked || link.status !== 'active' || link.number !== walletNumber) {
+      throw new HttpError(403, 'تحقق من ملكية حساب YAS SHOP عبر رمز البريد الإلكتروني أولاً');
+    }
+  }
   if (await accountByUid(env, uid)) throw new HttpError(409, 'You already have an account on this Google account.');
   const deviceId = String(b.deviceId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   // a device that already holds a banned/suspended account cannot open a new one
