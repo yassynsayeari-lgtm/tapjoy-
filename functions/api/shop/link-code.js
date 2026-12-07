@@ -20,6 +20,11 @@ export const onRequest = handler(async ({ request, env }) => {
   const linked = await queryEq(env, 'vipAccounts', 'shopUid', uid, 5);
   if (linked.length) throw new HttpError(409, 'This YAS SHOP account is already linked to a VIP account');
 
+  const now = Date.now();
+  const oldCodes = await queryEq(env, 'shopLinkCodes', 'shopUid', uid, 30);
+  const active = oldCodes.find((x) => x.data.used !== true && Number(x.data.expiresAt) > now);
+  if (active) return json({ ok: true, code: active.id, expiresAt: Number(active.data.expiresAt), expiresInSeconds: Math.max(1, Math.ceil((Number(active.data.expiresAt) - now) / 1000)) });
+
   for (let i = 0; i < 8; i++) {
     const code = newCode();
     if (await getDocMeta(env, 'shopLinkCodes/' + code)) continue;
