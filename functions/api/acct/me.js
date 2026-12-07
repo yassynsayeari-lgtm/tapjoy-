@@ -12,12 +12,13 @@ export const onRequest = handler(async ({ request, env }) => {
   const { number, acc } = found;
   const susp = suspension(acc);
   if (susp) throw suspendedError(susp);
-  const [t, inv, methods] = await Promise.all([queryEq(env, 'vipTransfers', 'number', number), queryEq(env, 'vipInvoices', 'number', number), listMethods(env)]);
+  const [t, inv, methods, shopTransfers] = await Promise.all([queryEq(env, 'vipTransfers', 'number', number), queryEq(env, 'vipInvoices', 'number', number), listMethods(env), queryEq(env, 'vipShopTransfers', 'number', number, 100)]);
   const pts = Math.floor(Number(acc.points) || 0);
   return json({
     ok: true, state: 'ready', methods,
-    account: { number, name: acc.name || '', method: acc.method || '', methodId: acc.methodId || (methods.find((m) => m.name === acc.method) || {}).id || '', walletNumber: acc.walletNumber || '', email: acc.googleEmail || email, points: pts, usd: usd(pts), accounts: Number(acc.accounts) || 0 },
+    account: { number, name: acc.name || '', method: acc.method || '', methodId: acc.methodId || (methods.find((m) => m.name === acc.method) || {}).id || '', walletNumber: acc.walletNumber || '', email: acc.googleEmail || email, points: pts, usd: usd(pts), accounts: Number(acc.accounts) || 0, shopLinked: !!acc.shopUid, shopEmail: acc.shopEmail || '' },
     transfers: t.map((x) => x.data).sort(byNewest).slice(0, 100).map((x) => ({ points: x.points, usd: usd(x.points), from: x.publicId || '', createdAt: x.createdAt || '' })),
     invoices: inv.map((x) => x.data).sort(byNewest).slice(0, 100).map((x) => ({ invoiceNo: x.invoiceNo || '', points: x.points, usd: usd(x.points), reference: x.reference || '', method: x.method || '', walletNumber: x.walletNumber || '', createdAt: x.createdAt || '' })),
+    shopTransfers: shopTransfers.map((x) => x.data).sort(byNewest).slice(0, 100).map((x) => ({ transferId: x.id, points: Number(x.data.points) || 0, amountUsd: Number(x.data.amountUsd) || 0, state: x.data.state || 'pending', createdAt: x.data.createdAt || '', completedAt: x.data.completedAt || '' })),
   });
 });
