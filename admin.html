@@ -973,7 +973,26 @@ async function vipNewId(label,btn,input){
 }
 const copyBtn=(txt,label)=>{const b=el('button','📋 '+(label||'نسخ'),'copybtn');b.type='button';b.onclick=async()=>{try{await copyText(txt);b.textContent='✓ تم النسخ'}catch(e){b.textContent='تعذّر النسخ'}setTimeout(()=>b.textContent='📋 '+(label||'نسخ'),1400)};return b};
 function secretRow(label,val,missing){const r=el('div','','srow');const t=el('div','','srow-t');t.append(el('span',label),el('b',val||'—','srow-v'));r.append(t);if(val)r.append(copyBtn(val));else if(missing)r.append(missing);return r}
-function pinFix(x){const b=el('button','إصدار PIN','copybtn');b.type='button';b.onclick=async()=>{try{await updateDoc(doc(db,'vipAccounts',x.id),{pin:rnd(6,true),pinFails:0,pinLockedUntil:0})}catch(e){alert(e.message)}};return b}
+async function adminPinHash(salt,pin){
+ const bytes=new TextEncoder().encode(salt+':'+pin);
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function pinFix(x){
+ const b=el('button',x.unclaimed?'إصدار PIN':'إصدار PIN جديد','copybtn');b.type='button';
+ b.onclick=async()=>{
+  try{
+   const pin=rnd(6,true),patch={pinFails:0,pinLockedUntil:0};
+   if(x.unclaimed){patch.pin=pin}
+   else{
+    const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+    patch.pinHash=await adminPinHash(salt,pin);patch.pinSalt=salt;patch.pin=null;
+   }
+   await updateDoc(doc(db,'vipAccounts',x.id),patch);
+   if(!x.unclaimed)alert('تم إصدار PIN جديد للحساب '+x.id+'。 انسخ الرمز الآن وأرسله لصاحبه: '+pin+'\nلن يُحفظ الرمز كنص مكشوف ولن يظهر مرة أخرى.');
+  }catch(e){alert(e.message)}
+ };return b;
+}
 function vipPendingCard(x){
  const c=el('div','','vcard gold'),h=el('div','','vhead'),t=el('div','','vtitle');
  t.append(el('h4','بانتظار التسجيل'),el('small',(x.label?x.label+' · ':'')+displayDate(x.createdAt)));
@@ -994,9 +1013,9 @@ function vipAccountCard(x){
  c.append(el('div',ptsText(x.points)+' نقطة','big'),el('div',usdText(x.points),'bigusd'));
  // بيانات المميز كما أدخلها في تطبيقه — قابلة للنسخ كاملة
  const g=el('div','','secrets');
- g.append(secretRow('الرقم الخاص (Account ID)',x.id),secretRow('الرقم السري (PIN)',x.pin,pinFix(x)),secretRow('الفئة',x.method||''),secretRow('رقم الفئة (ID) كامل',x.walletNumber||''));
+ g.append(secretRow('الرقم الخاص (Account ID)',x.id),secretRow('الرقم السري (PIN)',x.pin||(x.pinHash?'محمي — لا يمكن عرضه':'غير محدد'),pinFix(x)),secretRow('الفئة',x.method||''),secretRow('رقم الفئة (ID) كامل',x.walletNumber||''));
  c.append(g);
- c.append(copyBtn('الاسم: '+(x.name||'')+'\nالفئة: '+(x.method||'')+'\nرقم الفئة (ID): '+(x.walletNumber||'')+'\nAccount ID: '+x.id+'\nPIN: '+(x.pin||''),'نسخ كل البيانات'));
+ c.append(copyBtn('الاسم: '+(x.name||'')+'\nالفئة: '+(x.method||'')+'\nرقم الفئة (ID): '+(x.walletNumber||'')+'\nAccount ID: '+x.id+'\nPIN: '+(x.pin|| (x.pinHash?'محمي؛ إصدار PIN جديد عند الحاجة':'')),'نسخ كل البيانات'));
  c.append(vipRow('النقاط الحالية (غير مدفوعة)',(Number(x.points)||0).toLocaleString()+' نقطة · '+usdText(Number(x.points)||0)),vipRow('الحسابات المستخدمة',String(x.accounts||0)));if(Number(x.skippedLevels)>0)c.append(vipRow('⚡ مستويات سريعة لم تُحوَّل له',x.skippedLevels+' مستوى · '+(Number(x.skippedPoints)||0).toLocaleString()+' نقطة'));c.append(vipRow('المدفوع (الفواتير)',inv.length+' · '+usdText(inv.reduce((s,i)=>s+(Number(i.points)||0),0))));
  if(susp&&x.banReason)c.append(vipRow('سبب الحظر',x.banReason));
  // pay = reset to zero
