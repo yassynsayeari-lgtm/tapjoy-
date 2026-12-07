@@ -428,7 +428,7 @@ $('shopPoints').addEventListener('input',()=>{
 });
 $('shopTransferBtn').onclick=async()=>{
  const points=Math.floor(Number($('shopPoints').value)||0),pin=$('shopTransferPin').value.trim();
- if(!Number.isSafeInteger(points)||points<1000||points>5000000||points%10!==0)return say('shopTransferMsg','Enter at least 1,000 points in multiples of 10','bad');
+ if(!Number.isSafeInteger(points)||points<10||points%10!==0)return say('shopTransferMsg','Enter at least 10 points in multiples of 10','bad');
  if(!/^\d{6}$/.test(pin))return say('shopTransferMsg','Enter your 6-digit VIP PIN','bad');
  const key='vip_shop_pending_'+data.account.number;let pending=null;
  try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
