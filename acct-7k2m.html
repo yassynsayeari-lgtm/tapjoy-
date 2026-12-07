@@ -431,7 +431,13 @@ $('shopTransferBtn').onclick=async()=>{
  const b=$('shopTransferBtn');if(b.disabled)return;b.disabled=true;say('shopTransferMsg','Transferring all available points…');
  try{
   const j=await api('shop-transfer',{});
-  say('shopTransferMsg',j.pending?j.message:'✓ '+fmt(j.points)+' points credited to your YAS SHOP wallet (
+  const amount=(Number(j.amount)||0).toFixed(3);
+  say('shopTransferMsg',j.pending?j.message:'✓ '+fmt(j.points)+' points credited to your YAS SHOP wallet ($'+amount+').',j.pending?'':'ok');
+  busy=false;await load(true);
+ }catch(e){say('shopTransferMsg',e.message,'bad')}
+ finally{b.disabled=false}
+};
+$('pinBtn').onclick=async()=>{
  const pin=$('pinIn').value.trim();if(!draft)return screen('setup');if(!/^\d{6}$/.test(pin))return say('pinMsg','Enter the 6-digit PIN','bad');
  if($('pinIn2').value.trim()!==pin)return say('pinMsg','The two PINs do not match','bad');
  $('pinBtn').disabled=true;say('pinMsg','Creating…');
