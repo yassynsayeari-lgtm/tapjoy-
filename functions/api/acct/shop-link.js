@@ -4,6 +4,24 @@
 import { handler, json, HttpError, readJson, getDocMeta, queryEq, commit, write, verifyIdToken } from '../../_lib/fb.js';
 import { accountByUid, suspension, suspendedError, cleanPin6, verifyVipPin } from '../../_lib/vip.js';
 
+
+async function rejectBadLinkCode(env, number, message) {
+  const latest = await getDocMeta(env, 'vipAccounts/' + number);
+  if (!latest) throw new HttpError(404, 'VIP account not found');
+  const a = latest.data || {}, now = Date.now();
+  const lockedUntil = Number(a.shopLinkLockedUntil) || 0;
+  if (lockedUntil > now) throw new HttpError(429, 'Too many incorrect link codes. Try again later.');
+  const fails = (Number(a.shopLinkFails) || 0) + 1;
+  const locked = fails >= 5;
+  const r = await commit(env, [write(env, 'vipAccounts/' + number, {
+    set: [[['shopLinkFails'], locked ? 0 : fails],
+      [['shopLinkLockedUntil'], locked ? now + 15 * 60 * 1000 : 0]],
+    exists: true, updateTime: latest.updateTime,
+  })]);
+  if (!r.ok) throw new HttpError(409, 'VIP account changed. Please retry.');
+  throw new HttpError(locked ? 429 : 401, locked ? 'Too many incorrect link codes. Locked for 15 minutes.' : message);
+}
+
 export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid, email } = await verifyIdToken(env, request);
@@ -22,11 +40,15 @@ export const onRequest = handler(async ({ request, env }) => {
   if (blocked) throw suspendedError(blocked);
 
   await verifyVipPin(env, number, body.pin);
+  const linkState = await getDocMeta(env, 'vipAccounts/' + number);
+  if (Number((linkState && linkState.data && linkState.data.shopLinkLockedUntil) || 0) > Date.now()) {
+    throw new HttpError(429, 'Too many incorrect link codes. Try again later.');
+  }
   const codeMeta = await getDocMeta(env, 'shopLinkCodes/' + code);
-  if (!codeMeta) throw new HttpError(404, 'Link code is invalid or expired');
-  const c = codeMeta.data || {};
-  if (c.used === true) throw new HttpError(409, 'This link code has already been used');
-  if (!c.shopUid || Number(c.expiresAt) <= Date.now()) throw new HttpError(410, 'Link code expired. Generate a new code in YAS SHOP.');
+  const c = codeMeta ? (codeMeta.data || {}) : {};
+  if (!codeMeta || c.used === true || !c.shopUid || Number(c.expiresAt) <= Date.now()) {
+    await rejectBadLinkCode(env, number, 'Link code is invalid or expired. Generate a new code in YAS SHOP.');
+  }
 
   const shopUid = String(c.shopUid);
   const otherLinks = await queryEq(env, 'vipAccounts', 'shopUid', shopUid, 10);
@@ -41,7 +63,7 @@ export const onRequest = handler(async ({ request, env }) => {
   const r = await commit(env, [
     write(env, 'vipAccounts/' + number, {
       set: [[['shopUid'], shopUid], [['shopEmail'], String(c.shopEmail || '').slice(0, 254)],
-        [['shopLinkCode'], code], [['shopLinkedBy'], uid]],
+        [['shopLinkCode'], code], [['shopLinkedBy'], uid], [['shopLinkFails'], 0], [['shopLinkLockedUntil'], 0]],
       ts: [['shopLinkedAt'], ['updatedAt']], exists: true, updateTime: latest.updateTime,
     }),
     write(env, 'shopLinkCodes/' + code, {
