@@ -408,6 +408,35 @@ $('pinBtn').onclick=async()=>{
  try{await api('register',{...draft,pin,deviceId:(()=>{let d=LS.get('acct_dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');LS.set('acct_dev',d)}return d})()});say('pinMsg','');draft=null;busy=false;await load(false)}
  catch(e){say('pinMsg',e.message,'bad');if(e.status===400&&/ID/.test(e.message)){screen('setup');say('regMsg',e.message,'bad')}$('pinIn').value='';$('pinIn2').value=''}finally{$('pinBtn').disabled=false}
 };
+$('shopLinkCode').addEventListener('input',()=>{$('shopLinkCode').value=$('shopLinkCode').value.replace(/\D/g,'').slice(0,8)});
+$('shopLinkBtn').onclick=async()=>{
+ const code=$('shopLinkCode').value.trim(),pin=$('shopLinkPin').value.trim();
+ if(!/^\d{8}$/.test(code))return say('shopLinkMsg','Enter the 8-digit link code','bad');
+ if(!/^\d{6}$/.test(pin))return say('shopLinkMsg','Enter your 6-digit VIP PIN','bad');
+ $('shopLinkBtn').disabled=true;say('shopLinkMsg','Linking account…');
+ try{const r=await api('shop-link',{code,pin});$('shopLinkCode').value='';$('shopLinkPin').value='';say('shopLinkMsg','✓ YAS SHOP account linked','ok');busy=false;await load(false)}
+ catch(e){say('shopLinkMsg',e.message,'bad')}
+ finally{$('shopLinkBtn').disabled=false}
+};
+$('shopPoints').addEventListener('input',()=>{
+ const n=Math.floor(Number($('shopPoints').value)||0);$('shopPreview').textContent=n>=0?usd(n):'$0.00';
+});
+$('shopTransferBtn').onclick=async()=>{
+ const points=Math.floor(Number($('shopPoints').value)||0),pin=$('shopTransferPin').value.trim();
+ if(!Number.isSafeInteger(points)||points<1000||points>5000000||points%10!==0)return say('shopTransferMsg','Enter at least 1,000 points in multiples of 10','bad');
+ if(!/^\d{6}$/.test(pin))return say('shopTransferMsg','Enter your 6-digit VIP PIN','bad');
+ const key='vip_shop_pending_'+data.account.number;let pending=null;
+ try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
+ if(pending&&pending.transferId&&Number(pending.points)!==points)return say('shopTransferMsg','A previous transfer is pending. Retry that exact amount first.','bad');
+ if(!pending||!pending.transferId){pending={transferId:crypto.randomUUID().replace(/-/g,''),points};LS.set(key,JSON.stringify(pending));}
+ $('shopTransferBtn').disabled=true;say('shopTransferMsg','Processing transfer…');
+ try{
+  const r=await api('shop-transfer',{points:pending.points,pin,transferId:pending.transferId});
+  if(r.state==='completed'){LS.set(key,'');$('shopTransferPin').value='';say('shopTransferMsg','✓ '+fmt(points)+' points transferred successfully','ok');busy=false;await load(false)}
+  else{say('shopTransferMsg',r.message||'Transfer is pending. Retry this same transfer.','bad');busy=false;await load(true)}
+ }catch(e){say('shopTransferMsg',e.message,'bad')}
+ finally{$('shopTransferBtn').disabled=false}
+};
 $('sSave').onclick=async()=>{
  const m=methods.find(x=>x.id===$('sMethod').value)||{},wallet=$('sWallet').value.trim();
  const sname=$('sName').value.trim();if(sname.length<2)return say('sMsg','Enter your name','bad');if(m.requiresId&&!wallet)return say('sMsg','Enter your '+(m.idLabel||'ID number'),'bad');
