@@ -259,6 +259,11 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    match /vipShopTransfers/{id} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
     match /vipMethods/{id} {
       allow read, write: if isStaff();
     }
