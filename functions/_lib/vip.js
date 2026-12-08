@@ -41,6 +41,15 @@ export async function vipSettings(env) {
   const s = (await getDoc(env, 'settings/acct')) || {};
   return { enabled: s.enabled !== false };
 }
+/** YAS SHOP link controls (settings/shopLink): the admin decides visibility and the minimum transfer. */
+export const SHOP_MIN_FLOOR = 10;
+export async function shopSettings(env) {
+  const s = (await getDoc(env, 'settings/shopLink')) || {};
+  let min = Math.floor(Number(s.minPoints) || 0);
+  if (min < SHOP_MIN_FLOOR) min = SHOP_MIN_FLOOR;
+  min = Math.ceil(min / 10) * 10;
+  return { enabled: s.enabled !== false, minOn: s.minOn === true, minPoints: s.minOn === true ? min : SHOP_MIN_FLOOR };
+}
 export const tsMs = (v) => (v ? Date.parse(v) || 0 : 0);
 export const byNewest = (a, b) => tsMs(b.createdAt) - tsMs(a.createdAt);
 // Firestore commit conflicts (document changed between read and write) are retried by callers.
@@ -76,6 +85,54 @@ export async function checkPin(env, number, acc, pin, numberOk = true) {
   await commit(env, [write(env, `vipAccounts/${number}`, { set: [[['pinFails'], fails >= MAX_FAILS ? 0 : fails], [['pinLockedUntil'], fails >= MAX_FAILS ? now + LOCK_MS : 0]], exists: true })]);
   throw new HttpError(401, fails >= MAX_FAILS ? 'Too many wrong attempts. Locked for 15 minutes' : 'Wrong number or password');
 }
+
+/** PIN verification for money-moving VIP actions. Supports existing admin-issued plaintext PINs
+ * and the salted hash format. Five failed attempts lock the account for 15 minutes. */
+export async function verifyVipPin(env, number, suppliedPin) {
+  const pin = cleanPin6(suppliedPin);
+  const meta = await getDocMeta(env, 'vipAccounts/' + number);
+  if (!meta) throw new HttpError(404, 'VIP account not found');
+  const acc = meta.data || {};
+  const now = Date.now();
+  const lockedUntil = Number(acc.pinLockedUntil) || 0;
+  if (lockedUntil > now) {
+    throw new HttpError(429, 'Too many wrong PIN attempts. Try again in ' + Math.ceil((lockedUntil - now) / 60000) + ' minutes');
+  }
+  let ok = false;
+  if (acc.pinHash && acc.pinSalt) {
+    ok = timingSafeEqual(acc.pinHash, await hashPin(acc.pinSalt, pin));
+  } else if (typeof acc.pin === 'string' && acc.pin.length > 0) {
+    // Backward compatibility for existing VIP accounts and the current admin PIN reset workflow.
+    ok = timingSafeEqual(acc.pin, pin);
+  } else {
+    throw new HttpError(409, 'VIP PIN is not configured. Ask the admin to issue a new PIN.');
+  }
+  if (ok) {
+    // Migrate older plain-text PINs on their next successful sensitive action.
+    // Existing users keep the same PIN; only its storage format changes.
+    const set = [[['pinFails'], 0], [['pinLockedUntil'], 0]];
+    if (!acc.pinHash || !acc.pinSalt) {
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+      set.push([['pinHash'], await hashPin(salt, pin)], [['pinSalt'], salt], [['pin'], null]);
+    }
+    if ((Number(acc.pinFails) || 0) > 0 || lockedUntil || !acc.pinHash || !acc.pinSalt) {
+      const r = await commit(env, [write(env, 'vipAccounts/' + number, {
+        set, exists: true, updateTime: meta.updateTime,
+      })]);
+      if (!r.ok) throw new HttpError(409, 'VIP account changed. Please retry.');
+    }
+    return true;
+  }
+  const fails = (Number(acc.pinFails) || 0) + 1;
+  const r = await commit(env, [write(env, 'vipAccounts/' + number, {
+    set: [[['pinFails'], fails >= MAX_FAILS ? 0 : fails],
+      [['pinLockedUntil'], fails >= MAX_FAILS ? now + LOCK_MS : 0]],
+    exists: true, updateTime: meta.updateTime,
+  })]);
+  if (!r.ok) throw new HttpError(409, 'VIP account changed. Please retry.');
+  throw new HttpError(401, fails >= MAX_FAILS ? 'Too many wrong PIN attempts. Locked for 15 minutes' : 'Wrong VIP PIN');
+}
+
 export { getDocMeta };
 
 /* ---- categories (wallet types) managed by the admin in vipMethods; "Personal" is built in and needs no ID ---- */
@@ -84,7 +141,7 @@ export const NONE = { id: 'none', name: 'None', requiresId: false, idLabel: '' }
 export async function listMethods(env) {
   const rows = await queryEq(env, 'vipMethods', 'kind', 'method', 200);
   const m = rows.filter((x) => x.data.enabled !== false && x.data.name)
-    .map((x) => ({ id: x.id, name: String(x.data.name), requiresId: x.data.requiresId !== false, idLabel: String(x.data.idLabel || ''), order: Number(x.data.order) || 0 }))
+    .map((x) => ({ id: x.id, name: String(x.data.name), requiresId: x.data.requiresId !== false, idLabel: String(x.data.idLabel || ''), idType: x.data.idType === 'digits' ? 'digits' : 'any', idMin: Math.max(1, Math.floor(Number(x.data.idMin) || 1)), idMax: Math.min(80, Math.floor(Number(x.data.idMax) || 80)), order: Number(x.data.order) || 0 }))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   return [PERSONAL, NONE, ...m.map(({ order, ...r }) => r)];
 }
@@ -93,6 +150,11 @@ export async function pickMethod(env, methodId, walletNumber) {
   const id = String(methodId || '');
   const m = (await listMethods(env)).find((x) => x.id === id);
   if (!m) throw new HttpError(400, 'Please choose a category');
-  const wn = m.requiresId ? cleanText(walletNumber, 1, 80, 'the ' + (m.idLabel || 'ID number')) : '';
+  const what = 'the ' + (m.idLabel || 'ID number');
+  let wn = '';
+  if (m.requiresId) {
+    wn = cleanText(walletNumber, m.idMin || 1, m.idMax || 80, what);
+    if (m.idType === 'digits' && !/^\d+$/.test(wn)) throw new HttpError(400, 'Enter a valid ' + (m.idLabel || 'ID number') + ' (digits only)');
+  }
   return { method: m, walletNumber: wn };
 }
