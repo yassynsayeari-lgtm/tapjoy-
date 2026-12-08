@@ -234,7 +234,7 @@ html[data-skin="day"] #app .who b,html[data-skin="day"] #app .avatar{-webkit-mas
     <div id="shopLinkedBox" class="hidden">
      <div class="kv"><span>Linked YAS SHOP account</span><b id="shopLinkedEmail">—</b></div>
      <p class="note">Fixed conversion rate: 1,000 VIP points = $1.00. Transfers are sent only to this linked account.</p>
-     <label for="shopPoints">VIP points to transfer</label><input id="shopPoints" type="number" inputmode="numeric" min="10" step="10" placeholder="At least 10 points">
+     <label for="shopPoints">VIP points to transfer</label><input id="shopPoints" type="number" inputmode="numeric" min="10" step="10" placeholder="Minimum 10 points">
      <div class="kv"><span>Estimated YAS SHOP credit</span><b id="shopPreview">$0.00</b></div>
      <label for="shopTransferPin">Confirm with your VIP PIN</label><input id="shopTransferPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-digit PIN">
      <button class="btn" id="shopTransferBtn" type="button">Transfer to YAS SHOP</button>
@@ -293,6 +293,7 @@ async function api(path,body){
 }
 async function loadMethods(){try{const r=await fetch('/api/acct/methods');const j=await r.json();if(j&&j.ok&&Array.isArray(j.methods))methods=j.methods}catch(e){}if(!methods.length)methods=[{id:'personal',name:'Personal',requiresId:false,idLabel:''}]}
 function fillSelect(sel,selected){sel.replaceChildren();methods.forEach(m=>{const o=el('option',m.name);o.value=m.id;sel.append(o)});if(selected&&methods.some(m=>m.id===selected))sel.value=selected}
+function idErr(m,w){if(!m.requiresId)return '';const l=m.idLabel||'ID number';if(!w)return 'Enter your '+l;if(w.length<(m.idMin||1)||w.length>(m.idMax||80))return 'Enter a valid '+l+(m.idMin>1?' (at least '+m.idMin+' characters)':'');if(m.idType==='digits'&&!/^\d+$/.test(w))return 'Enter a valid '+l+' (digits only)';return ''}
 function bindIdField(sel,box,lbl,input){const f=()=>{const m=methods.find(x=>x.id===sel.value)||{};box.classList.toggle('hidden',!m.requiresId);lbl.textContent=(m.idLabel||'ID number')+' (required)';input.placeholder=m.idLabel||'ID number'};sel.addEventListener('change',f);f();return f}
 let fReg,fSet;
 function seal(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','seal');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#sealSvg');s.append(u);return s}
@@ -323,8 +324,11 @@ function render(){
  if(!$('tabProfile').contains(document.activeElement)){$('sWallet').value=a.walletNumber||'';$('sName').value=a.name||''}
  fSet();
 }
+function shopMin(){const m=Math.floor(Number(data&&data.shop&&data.shop.minPoints)||10);return m<10?10:m}
 function renderShopWallet(){
  const a=data.account||{}, linked=!!a.shopLinked;
+ const sh=data.shop||{enabled:true};$('shopWalletCard').classList.toggle('hidden',sh.enabled===false);
+ $('shopPoints').min=shopMin();$('shopPoints').placeholder='Minimum '+shopMin()+' points';
  $('shopLinkForm').classList.toggle('hidden',linked);
  $('shopLinkedBox').classList.toggle('hidden',!linked);
  $('shopStatus').textContent=linked?'Your VIP account is securely linked to YAS SHOP.':'Generate a one-time link code from the Wallet section in YAS SHOP, then enter it here.';
@@ -374,7 +378,7 @@ async function load(silent){
   else if(!silent){screen('login');say('loginMsg',e.message,'bad')}
  }finally{busy=false}
 }
-function startPoll(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load(true)},15000)}
+function startPoll(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load(true)},5000)}
 
 try{if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent))$('wvNote').hidden=false}catch(e){}
 const gErr=(e)=>{
@@ -401,7 +405,7 @@ $('nextBtn').onclick=()=>{
  const name=$('fName').value.trim(),m=methods.find(x=>x.id===$('fMethod').value)||{},wallet=$('fWallet').value.trim();
  if(name.length<2)return say('regMsg','Enter your name','bad');
  if(!m.id)return say('regMsg','Choose a category','bad');
- if(m.requiresId&&!wallet)return say('regMsg','Enter your '+(m.idLabel||'ID number'),'bad');
+ {const ie=idErr(m,wallet);if(ie)return say('regMsg',ie,'bad')}
  draft={name,methodId:m.id,walletNumber:m.requiresId?wallet:''};say('regMsg','');say('pinMsg','');$('pinIn').value='';$('pinIn2').value='';screen('pinScr');setTimeout(()=>$('pinIn').focus(),60);
 };
 $('pinBack').onclick=()=>screen('setup');
@@ -429,7 +433,7 @@ $('shopPoints').addEventListener('input',()=>{
 });
 $('shopTransferBtn').onclick=async()=>{
  const points=Math.floor(Number($('shopPoints').value)||0),pin=$('shopTransferPin').value.trim();
- if(!Number.isSafeInteger(points)||points<10||points%10!==0)return say('shopTransferMsg','Enter at least 10 points in multiples of 10','bad');
+ const minP=shopMin();if(!Number.isSafeInteger(points)||points<minP||points%10!==0)return say('shopTransferMsg','Enter at least '+minP+' points in multiples of 10','bad');
  if(!/^\d{6}$/.test(pin))return say('shopTransferMsg','Enter your 6-digit VIP PIN','bad');
  const key='vip_shop_pending_'+data.account.number;let pending=null;
  try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
@@ -448,7 +452,7 @@ $('shopTransferBtn').onclick=async()=>{
 };
 $('sSave').onclick=async()=>{
  const m=methods.find(x=>x.id===$('sMethod').value)||{},wallet=$('sWallet').value.trim();
- const sname=$('sName').value.trim();if(sname.length<2)return say('sMsg','Enter your name','bad');if(m.requiresId&&!wallet)return say('sMsg','Enter your '+(m.idLabel||'ID number'),'bad');
+ const sname=$('sName').value.trim();if(sname.length<2)return say('sMsg','Enter your name','bad');{const ie=idErr(m,wallet);if(ie)return say('sMsg',ie,'bad')}
  $('sSave').disabled=true;say('sMsg','Saving…');
  try{await api('update',{name:sname,methodId:m.id,walletNumber:m.requiresId?wallet:''});say('sMsg','✓ Saved','ok');busy=false;await load(true)}
  catch(e){say('sMsg',e.message,'bad')}finally{$('sSave').disabled=false}
@@ -460,6 +464,7 @@ $('copyNum').onclick=async()=>{try{await navigator.clipboard.writeText($('myNum'
 function tab(w){[['p','tabPoints','bPoints'],['y','tabPay','bPay'],['a','tabProfile','bProf']].forEach(([k,s,b])=>{$(s).classList.toggle('hidden',k!==w);$(s).classList.toggle('fade',k===w);$(b).classList.toggle('on',k===w)});window.scrollTo(0,0)}
 $('bPoints').onclick=()=>tab('p');$('bPay').onclick=()=>tab('y');$('bProf').onclick=()=>tab('a');
 $('paidOk').onclick=()=>{$('paid').classList.add('hidden');tab('y')};
+window.addEventListener('online',()=>load(true));window.addEventListener('focus',()=>{if(!document.hidden)load(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 window.__onPushToken=async t=>{try{const u=auth.currentUser;if(!u||!t)return;const idt=await u.getIdToken();await fetch('/api/push/register',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+idt},body:JSON.stringify({token:t,app:'vip'})})}catch(e){}};window.__askPush=()=>{try{window.YasjoyNative&&window.YasjoyNative.pushToken&&window.YasjoyNative.pushToken()}catch(e){}};onAuthStateChanged(auth,u=>{user=(u&&!u.isAnonymous)?u:null;if(user)setTimeout(()=>window.__askPush(),1500);if(!user){clearInterval(timer);screen('login');return}load(false)});
 

@@ -2,7 +2,7 @@
 // body: { code: "8 digits", pin: "VIP PIN" }
 // The YAS SHOP code is short-lived, one-time, and was issued to a Firebase-authenticated Shop user.
 import { handler, json, HttpError, readJson, getDocMeta, queryEq, commit, write, verifyIdToken } from '../../_lib/fb.js';
-import { accountByUid, suspension, suspendedError, cleanPin6, verifyVipPin } from '../../_lib/vip.js';
+import { accountByUid, suspension, suspendedError, cleanPin6, verifyVipPin, shopSettings } from '../../_lib/vip.js';
 
 
 async function rejectBadLinkCode(env, number, message) {
@@ -39,6 +39,8 @@ export const onRequest = handler(async ({ request, env }) => {
   const blocked = suspension(current.data || {});
   if (blocked) throw suspendedError(blocked);
 
+  const shopCfg = await shopSettings(env);
+  if (!shopCfg.enabled && !(current.data || {}).shopUid) throw new HttpError(403, 'YAS SHOP linking is currently unavailable');
   await verifyVipPin(env, number, body.pin);
   const linkState = await getDocMeta(env, 'vipAccounts/' + number);
   if (Number((linkState && linkState.data && linkState.data.shopLinkLockedUntil) || 0) > Date.now()) {

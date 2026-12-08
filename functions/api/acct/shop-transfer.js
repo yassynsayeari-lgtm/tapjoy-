@@ -2,7 +2,7 @@
 // body: { points: integer multiple of 10, pin: "VIP PIN", transferId: unique client-generated id }
 // Fixed rate: 1,000 VIP points = USD 1.00. Funds are reserved once in Tapjoy, then credited once in YAS SHOP.
 import { handler, json, HttpError, readJson, getDocMeta, commit, write, verifyIdToken } from '../../_lib/fb.js';
-import { accountByUid, suspension, suspendedError, usd, verifyVipPin } from '../../_lib/vip.js';
+import { accountByUid, suspension, suspendedError, usd, verifyVipPin, shopSettings } from '../../_lib/vip.js';
 import { creditShopWallet, getShopUser } from '../../_lib/shop.js';
 
 const cleanTransferId = (v) => {
@@ -24,6 +24,7 @@ export const onRequest = handler(async ({ request, env }) => {
   if (!Number.isSafeInteger(points) || points < 10 || points % 10 !== 0) {
     throw new HttpError(400, 'Transfer at least 10 points in multiples of 10');
   }
+  const shopCfg = await shopSettings(env);
   const amountUsd = amountFor(points);
   const found = await accountByUid(env, uid);
   if (!found) throw new HttpError(404, 'VIP account not found');
@@ -36,6 +37,12 @@ export const onRequest = handler(async ({ request, env }) => {
   if (!shopUid) throw new HttpError(409, 'Link your YAS SHOP account before transferring points');
 
   await verifyVipPin(env, number, body.pin);
+  const retry = await getDocMeta(env, 'vipShopTransfers/' + transferId);
+  // A retry of an already-reserved transfer must always be able to finish; only NEW transfers obey the admin switches.
+  if (!retry) {
+    if (!shopCfg.enabled) throw new HttpError(403, 'YAS SHOP transfers are currently unavailable');
+    if (points < shopCfg.minPoints) throw new HttpError(400, 'Minimum transfer is ' + shopCfg.minPoints + ' points');
+  }
   // Preflight the destination before reserving points. The account is checked again when the credit is committed.
   const shopUser = await getShopUser(env, shopUid);
   if (!shopUser) throw new HttpError(404, 'The linked YAS SHOP account was not found');

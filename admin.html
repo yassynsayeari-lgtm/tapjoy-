@@ -926,7 +926,7 @@ function applyAdminMode(id){const mode='dark';document.documentElement.setAttrib
 function renderThemes(cur){const g=$('themeGrid');if(!g)return;g.replaceChildren();APP_THEMES.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='theme-card'+(t.mode==='light'&&t.id!=='classic'?' lt':'')+(t.id===cur?' on':'');{const L=[],S=[],R=[],Q=[];if(t.deco){L.push(t.deco);S.push('cover');R.push('no-repeat');Q.push('right top')}if(t.pat){L.push(t.pat);S.push('76px 76px');R.push('repeat');Q.push('0 0')}L.push(t.bg);S.push('cover');R.push('no-repeat');Q.push('center');b.style.backgroundImage=L.join(',');b.style.backgroundSize=S.join(',');b.style.backgroundRepeat=R.join(',');b.style.backgroundPosition=Q.join(',')}if(t.id==='classic')b.style.color='#fff';const e=el('span',t.emoji,'te'),n=el('b',t.name),m=el('small',t.id==='classic'?'الشكل الحالي':(t.mode==='dark'?'🌙 ليلية ← تطبيقك نهاري':'☀️ نهارية ← تطبيقك ليلي'));b.append(e,n,m);b.onclick=async()=>{try{$('themeMsg').textContent='جارٍ الحفظ…';await setDoc(doc(db,'settings','appTheme'),{theme:t.id,mode:t.mode,updatedAt:serverTimestamp()});$('themeMsg').textContent='✓ تم تطبيق سمة «'+t.name+'» على تطبيق المستخدم'}catch(err){$('themeMsg').textContent='تعذّر الحفظ: '+err.message}};g.append(b)})}
 function onThemeDoc(snap){const id=snap.exists()&&snap.data().theme?snap.data().theme:'classic';applyAdminMode(id);renderThemes(themeById(id).id)}
 
-let vipAcc=[],vipInv=[],vipMeth=[],vipTabSel='accounts',vipSet={enabled:true},vipNotice={},fraudSet={autoBan:false,maxScore:10,rules:null};
+let vipAcc=[],vipInv=[],vipMeth=[],vipTabSel='accounts',vipSet={enabled:true},vipShop={enabled:true,minOn:false,minPoints:10},vipShopTx=[],vipNotice={},fraudSet={autoBan:false,maxScore:10,rules:null};
 const usdText=p=>'$'+(Math.floor(Math.max(0,Math.floor(Number(p)||0))/10)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ptsText=p=>(Math.floor(Number(p)||0)).toLocaleString('en-US');
 const tsMillis=v=>v&&v.toMillis?v.toMillis():(v&&v.seconds?v.seconds*1000:(v?Date.parse(v)||0:0));
@@ -1059,6 +1059,7 @@ function renderVipCats(list){
  add.onclick=async()=>{const name=n.value.trim();if(name.length<2)return msg.textContent='اكتب اسم الفئة';if(/^personal$/i.test(name)||vipMeth.some(m=>String(m.name).toLowerCase()===name.toLowerCase()))return msg.textContent='هذه الفئة موجودة';
   try{add.disabled=true;await setDoc(doc(collection(db,'vipMethods')),{kind:'method',name,requiresId:ck.checked,idLabel:l.value.trim(),enabled:true,order:Date.now(),createdAt:serverTimestamp()});n.value=l.value='';msg.textContent='✓ تمت الإضافة'}catch(e){msg.textContent='تعذّر: '+e.message}finally{add.disabled=false}};
  f.append(n,l,cl,add,msg);list.append(f);
+ renderShopCat(list);
  const p=el('div','','vcard');const ph=el('div','','vhead');ph.append(el('div','👤','vavatar'),(()=>{const d=el('div','','vtitle');d.append(el('h4','Personal / شخصي'),el('small','مدمجة — لا تطلب رقمًا ولا يمكن حذفها'));return d})(),el('span','دائمة','pill recov'));p.append(ph);list.append(p);
  const rows=[...vipMeth].sort((a,b)=>(a.order||0)-(b.order||0));
  if(!rows.length)list.append(el('div','لم تُضف فئات بعد. أضف Binance مثلًا لتظهر للمميزين.','empty'));
@@ -1067,15 +1068,35 @@ function renderVipCats(list){
   const h=el('div','','vhead'),t=el('div','','vtitle');t.append(el('h4',m.name),el('small',(m.requiresId!==false?'يتطلب: '+(m.idLabel||'رقم / ID'):'بدون رقم')+' · '+used+' حساب'));
   h.append(el('div',(m.name||'?').charAt(0).toUpperCase(),'vavatar'),t,el('span',m.enabled===false?'مخفية':'ظاهرة','pill '+(m.enabled===false?'susp':'paid')));c.append(h);
   const ed=el('details','','vsec');ed.append(el('summary','✏️ تعديل'));
-  const en=el('input'),el2=el('input'),rq=el('input');en.value=m.name||'';el2.value=m.idLabel||'';rq.type='checkbox';rq.checked=m.requiresId!==false;
+  const en=el('input'),el2=el('input'),rq=el('input'),ty=el('select'),mn=el('input'),mx=el('input');en.value=m.name||'';el2.value=m.idLabel||'';
+  [['any','أي نص'],['digits','أرقام فقط']].forEach(([v,tx])=>{const o=el('option',tx);o.value=v;ty.append(o)});ty.value=m.idType==='digits'?'digits':'any';mn.type=mx.type='number';mn.min=mx.min='1';mn.max=mx.max='80';mn.value=m.idMin||1;mx.value=m.idMax||80;rq.type='checkbox';rq.checked=m.requiresId!==false;
   const rl=el('label','','chk');rl.append(rq,el('span','تتطلب رقمًا (ID)'));
-  const sv=el('button','حفظ','btn');sv.onclick=async()=>{if(en.value.trim().length<2)return alert('اكتب الاسم');try{await updateDoc(doc(db,'vipMethods',m.id),{name:en.value.trim(),idLabel:el2.value.trim(),requiresId:rq.checked});sv.textContent='✓ تم'}catch(e){alert(e.message)}};
-  ed.append(vipField('الاسم',en),vipField('اسم الرقم المطلوب',el2),rl,sv);c.append(ed);
+  const sv=el('button','حفظ','btn');sv.onclick=async()=>{if(en.value.trim().length<2)return alert('اكتب الاسم');try{await updateDoc(doc(db,'vipMethods',m.id),{name:en.value.trim(),idLabel:el2.value.trim(),requiresId:rq.checked,idType:ty.value,idMin:Math.max(1,Math.floor(Number(mn.value)||1)),idMax:Math.min(80,Math.max(1,Math.floor(Number(mx.value)||80)))});sv.textContent='✓ تم'}catch(e){alert(e.message)}};
+  ed.append(vipField('الاسم',en),vipField('اسم الرقم المطلوب',el2),rl,vipField('نوع الرقم (التحقق عند التسجيل)',ty),vipField('أقل عدد خانات',mn),vipField('أكثر عدد خانات',mx),sv);c.append(ed);
   const row=el('div','','vsec vtools'),tg=el('button',m.enabled===false?'👁 إظهار':'🙈 إخفاء','btn'),dl=el('button','🗑 حذف','btn danger');
   tg.onclick=async()=>{try{await updateDoc(doc(db,'vipMethods',m.id),{enabled:m.enabled===false})}catch(e){alert(e.message)}};
   dl.onclick=async()=>{if(!confirm('حذف الفئة «'+m.name+'»؟'+(used?'\nيوجد '+used+' حساب عليها — تبقى بياناتهم كما هي.':'')))return;try{await deleteDoc(doc(db,'vipMethods',m.id))}catch(e){alert(e.message)}};
   row.append(tg,dl);c.append(row);list.append(c);
  });
+}
+function renderShopCat(list){
+ const c=el('div','','vcard gold'+(vipShop.enabled?'':' off')),h=el('div','','vhead'),t=el('div','','vtitle');
+ const linked=vipAcc.filter(x=>x.shopUid),done=vipShopTx.filter(x=>x.state==='completed'),pend=vipShopTx.filter(x=>x.state==='pending');
+ t.append(el('h4','YAS SHOP'),el('small','فئة مدمجة — ربط محفظة YAS SHOP · '+linked.length+' حساب مرتبط'));
+ h.append(el('div','🛒','vavatar'),t,el('span',vipShop.enabled?'ظاهرة':'مخفية','pill '+(vipShop.enabled?'paid':'susp')));c.append(h);
+ c.append(el('p','الإخفاء يخفي البطاقة عن تطبيق المستخدم المميز فقط. كل من سبق ربطه يبقى مربوطًا (حتى لو لثانية)، وأي تحويل بدأ قبل الإخفاء يكتمل.','muted'));
+ const msg=el('p','','muted'),save=async(o,ok)=>{try{await setDoc(doc(db,'settings','shopLink'),{...o,updatedAt:serverTimestamp()},{merge:true});msg.textContent=ok}catch(e){msg.textContent='تعذّر الحفظ: '+e.message}};
+ const row=el('div','','vsec vtools'),tg=el('button',vipShop.enabled?'🙈 إخفاء عن المميزين':'👁 إظهار للمميزين','btn');
+ tg.onclick=()=>save({enabled:!vipShop.enabled},vipShop.enabled?'✓ تم الإخفاء عن تطبيق المميز':'✓ أصبحت ظاهرة للمميزين');row.append(tg);c.append(row);
+ const mb=el('div','','vsec'),mk=el('input'),mi=el('input'),ml=el('label','','chk');
+ mk.type='checkbox';mk.checked=vipShop.minOn;ml.append(mk,el('span','تفعيل حد أدنى للتحويل (بدونه الحد 10 نقاط)'));
+ mi.type='number';mi.min='10';mi.step='10';mi.value=vipShop.minPoints;mi.placeholder='الحد الأدنى بالنقاط (مضاعفات 10)';
+ const ms=el('button','حفظ الحد الأدنى','btn');
+ ms.onclick=()=>{const v=Math.floor(Number(mi.value)||0);if(mk.checked&&(v<10||v%10!==0))return msg.textContent='اكتب رقمًا من مضاعفات 10 (10 على الأقل)';save({minOn:mk.checked,minPoints:mk.checked?v:10},mk.checked?'✓ الحد الأدنى '+v+' نقطة':'✓ أُلغي الحد الأدنى (يبقى 10 نقاط)')};
+ mb.append(ml,vipField('الحد الأدنى (نقاط) — 1000 نقطة = $1',mi),ms,msg);c.append(mb);
+ const st=el('div','','vsec');st.append(el('small','تحويلات مكتملة: '+done.length+' · قيد الإكمال: '+pend.length+' · إجمالي: '+usdText(done.reduce((a,x)=>a+(Number(x.points)||0),0))));
+ [...done].sort((a,b)=>String(b.createdAt&&b.createdAt.seconds||'').localeCompare(String(a.createdAt&&a.createdAt.seconds||''))).slice(0,10).forEach(x=>st.append(el('div',(x.number||'')+' ← '+ptsText(x.points)+' نقطة → '+(x.shopEmail||'YAS SHOP'),'muted')));
+ c.append(st);list.append(c);
 }
 async function vipToggle(v){try{await setDoc(doc(db,'settings','acct'),{enabled:v,updatedAt:serverTimestamp()},{merge:true});['vipSetMsg','vipSetMsg2'].forEach(i=>{if($(i))$(i).textContent=v?'✓ الزر ظاهر للمستخدمين':'✓ الزر مخفي عن المستخدمين'})}catch(e){['vipSetMsg','vipSetMsg2'].forEach(i=>{if($(i))$(i).textContent='تعذّر الحفظ: '+e.message})}}
 function bindVip(){
@@ -1412,6 +1433,8 @@ unsubs.push(onSnapshot(collection(db,'vipAccounts'),s=>{vipAcc=s.docs.map(d=>({i
 unsubs.push(onSnapshot(collection(db,'vipInvoices'),s=>{vipInv=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipInvoices',e.message)));
 unsubs.push(onSnapshot(query(collection(db,'transactions'),orderBy('createdAt','desc'),limit(3000)),s=>{const m={},full={};s.docs.forEach(d=>{const x=d.data();if(x.type==='offer'&&x.uid){const t=tsMillis(x.createdAt);if(t)(m[x.uid]=m[x.uid]||[]).push(t);(full[x.uid]=full[x.uid]||[]).push({id:d.id,...x,t})}});offerMap=m;offerTx=full;fraudTick();if(current==='points')renderPoints()},()=>{}));
 unsubs.push(onSnapshot(doc(db,'settings','acct'),s=>{const d=s.exists()?s.data():{};vipSet={enabled:d.enabled!==false};renderVip()},()=>{}));
+unsubs.push(onSnapshot(doc(db,'settings','shopLink'),s=>{const d=s.exists()?s.data():{};vipShop={enabled:d.enabled!==false,minOn:d.minOn===true,minPoints:Math.max(10,Math.ceil((Math.floor(Number(d.minPoints)||10))/10)*10)};renderVip()},()=>{}));
+unsubs.push(onSnapshot(collection(db,'vipShopTransfers'),s=>{vipShopTx=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipShopTransfers',e.message)));
 unsubs.push(onSnapshot(collection(db,'vipMethods'),s=>{vipMeth=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipMethods',e.message)));
 unsubs.push(onSnapshot(doc(db,'adminSettings','fraud'),s=>{const d=s.exists()?s.data():{};fraudSet={autoBan:d.autoBan===true,maxScore:Number(d.maxScore)||10,rules:Array.isArray(d.rules)?d.rules:null};if(!ruleDirty){ruleDraft=normRules(fraudSet.rules);}if(current==='risk'){renderRisk();renderRuleEditor()}fraudTick()},()=>{}));
 bindVip();bindRisk();bindAssistants();bindPoints();
