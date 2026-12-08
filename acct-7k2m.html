@@ -332,6 +332,7 @@ function renderShopWallet(){
  const input=$('shopPoints'),msg=$('shopTransferMsg');
  const key='vip_shop_pending_'+a.number;
  let pending=null;try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
+ if(pending&&pending.transferId&&(data.shopTransfers||[]).some(t=>t.transferId===pending.transferId&&t.state==='completed')){LS.set(key,'');pending=null}
  if(pending&&pending.transferId&&Number.isSafeInteger(Number(pending.points))){
   input.value=String(pending.points);input.disabled=true;
   $('shopTransferBtn').textContent='Retry pending transfer';
@@ -439,7 +440,10 @@ $('shopTransferBtn').onclick=async()=>{
   const r=await api('shop-transfer',{points:pending.points,pin,transferId:pending.transferId});
   if(r.state==='completed'){LS.set(key,'');$('shopTransferPin').value='';say('shopTransferMsg','✓ '+fmt(points)+' points transferred successfully','ok');busy=false;await load(false)}
   else{say('shopTransferMsg',r.message||'Transfer is pending. Retry this same transfer.','bad');busy=false;await load(true)}
- }catch(e){say('shopTransferMsg',e.message,'bad')}
+ }catch(e){
+  // 4xx = rejected before any points were reserved (wrong PIN, not enough points...): forget the reference so the form is not stuck.
+  if(e.status>=400&&e.status<500){LS.set(key,'');renderShopWallet()}
+  say('shopTransferMsg',e.message,'bad')}
  finally{$('shopTransferBtn').disabled=false}
 };
 $('sSave').onclick=async()=>{
