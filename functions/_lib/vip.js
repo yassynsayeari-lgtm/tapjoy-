@@ -138,17 +138,20 @@ export { getDocMeta };
 /* ---- categories (wallet types) managed by the admin in vipMethods; "Personal" is built in and needs no ID ---- */
 export const PERSONAL = { id: 'personal', name: 'Personal', requiresId: false, idLabel: '' };
 export const NONE = { id: 'none', name: 'None', requiresId: false, idLabel: '' };
-export async function listMethods(env) {
+export const SHOP_METHOD = { id: 'yasshop', name: 'YAS SHOP', requiresId: true, idLabel: 'YAS SHOP account number', idType: 'digits', idMin: 8, idMax: 8 };
+/** includeShop: also list YAS SHOP when the admin hid it (an existing YAS SHOP account keeps seeing its own category). */
+export async function listMethods(env, includeShop = false) {
+  const shopOn = includeShop || (await shopSettings(env)).enabled;
   const rows = await queryEq(env, 'vipMethods', 'kind', 'method', 200);
   const m = rows.filter((x) => x.data.enabled !== false && x.data.name)
     .map((x) => ({ id: x.id, name: String(x.data.name), requiresId: x.data.requiresId !== false, idLabel: String(x.data.idLabel || ''), idType: x.data.idType === 'digits' ? 'digits' : 'any', idMin: Math.max(1, Math.floor(Number(x.data.idMin) || 1)), idMax: Math.min(80, Math.floor(Number(x.data.idMax) || 80)), order: Number(x.data.order) || 0 }))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
-  return [PERSONAL, NONE, ...m.map(({ order, ...r }) => r)];
+  return [PERSONAL, NONE, ...m.map(({ order, ...r }) => r), ...(shopOn ? [SHOP_METHOD] : [])];
 }
 /** Resolves the chosen category and its ID (wallet number); throws friendly errors. */
-export async function pickMethod(env, methodId, walletNumber) {
+export async function pickMethod(env, methodId, walletNumber, includeShop = false) {
   const id = String(methodId || '');
-  const m = (await listMethods(env)).find((x) => x.id === id);
+  const m = (await listMethods(env, includeShop)).find((x) => x.id === id);
   if (!m) throw new HttpError(400, 'Please choose a category');
   const what = 'the ' + (m.idLabel || 'ID number');
   let wn = '';

@@ -187,27 +187,12 @@ html[data-skin="day"] #app .who b,html[data-skin="day"] #app .avatar{-webkit-mas
 <!-- 2) create account: step 1 (details) -->
 <section id="setup" class="hidden"><div class="wrap">
  <div class="top"><div class="brand">👑 Account</div><div class="who" style="text-align:right"><span id="setupMail"></span></div><button class="icon" id="setupOut" aria-label="Sign out">⎋</button></div>
- <div class="steps2"><i class="on"></i><i></i></div>
- <div class="card" id="newBox">
-  <h3>Create your account</h3><p class="note" style="margin-top:0">Step 1 of 2 — your details</p>
+  <div class="card" id="newBox">
+  <h3>Create your account</h3><p class="note" style="margin-top:0">Your details</p>
   <label for="fName">Name</label><input id="fName" maxlength="40" autocomplete="off" placeholder="Your name">
   <label for="fMethod">Category</label><select id="fMethod"></select>
   <div id="fIdBox"><label for="fWallet" id="fWalletLbl">ID number</label><input id="fWallet" maxlength="80" autocomplete="off" placeholder="ID number"></div>
-  <button class="btn" id="nextBtn">Next →</button><p class="msg" id="regMsg"></p>
- </div>
-</div></section>
-
-<!-- 3) create account: step 2 (choose a 6-digit PIN) -->
-<section id="pinScr" class="hidden"><div class="wrap">
- <div class="top"><button class="icon" id="pinBack" aria-label="Back">←</button><div class="brand">Choose your PIN</div></div>
- <div class="steps2"><i class="on"></i><i class="on"></i></div>
- <div class="card" style="text-align:center">
-  <div style="font-size:54px">🔐</div>
-  <h3 style="justify-content:center">6-digit PIN</h3>
-  <p class="note" style="margin-top:0">Choose a 6-digit PIN. Your Account ID is created automatically.</p>
-  <input id="pinIn" class="pinin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
-  <input id="pinIn2" class="pinin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Repeat PIN" style="margin-top:10px">
-  <button class="btn" id="pinBtn">Create account</button><p class="msg" id="pinMsg"></p>
+  <button class="btn" id="nextBtn">Create account</button><p class="msg" id="regMsg"></p>
  </div>
 </div></section>
 
@@ -224,20 +209,13 @@ html[data-skin="day"] #app .who b,html[data-skin="day"] #app .avatar{-webkit-mas
    <div class="card"><h3>Your Account ID</h3><div class="numbox"><b id="myNum">—</b><button id="copyNum">Copy</button></div></div>
    <div class="card" id="shopWalletCard">
     <h3>🛍️ YAS SHOP Wallet</h3>
-    <p class="note" id="shopStatus">Link your YAS SHOP account to receive VIP point conversions.</p>
-    <div id="shopLinkForm">
-     <label for="shopLinkCode">YAS SHOP link code (8 digits)</label><input id="shopLinkCode" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="00000000">
-     <label for="shopLinkPin">Your VIP PIN</label><input id="shopLinkPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-digit PIN">
-     <button class="btn" id="shopLinkBtn" type="button">Link YAS SHOP account</button>
-     <p class="msg" id="shopLinkMsg"></p>
-    </div>
-    <div id="shopLinkedBox" class="hidden">
-     <div class="kv"><span>Linked YAS SHOP account</span><b id="shopLinkedEmail">—</b></div>
+    <p class="note" id="shopStatus"></p>
+    <div id="shopLinkedBox">
+     <div class="kv"><span>Your YAS SHOP account number</span><b id="shopLinkedEmail">—</b></div>
      <p class="note">Fixed conversion rate: 1,000 VIP points = $1.00. Transfers are sent only to this linked account.</p>
      <label for="shopPoints">VIP points to transfer</label><input id="shopPoints" type="number" inputmode="numeric" min="10" step="10" placeholder="Minimum 10 points">
      <div class="kv"><span>Estimated YAS SHOP credit</span><b id="shopPreview">$0.00</b></div>
-     <label for="shopTransferPin">Confirm with your VIP PIN</label><input id="shopTransferPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-digit PIN">
-     <button class="btn" id="shopTransferBtn" type="button">Transfer to YAS SHOP</button>
+     <button class="btn hidden" id="shopTransferBtn" type="button">Transfer to YAS SHOP</button>
      <p class="msg" id="shopTransferMsg"></p>
     </div>
     <div class="item"><b>YAS SHOP transfer history</b><div id="shopTransferHistory" style="margin-top:8px"></div></div>
@@ -281,7 +259,7 @@ const fmt=n=>(Math.floor(Number(n)||0)).toLocaleString('en-US');
 const usd=p=>'$'+(Math.floor(Math.max(0,Math.floor(Number(p)||0))/10)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const when=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?'':d.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})};
 function el(t,txt,c){const n=document.createElement(t);if(txt!==undefined)n.textContent=txt;if(c)n.className=c;return n}
-const SCREENS=['splash','login','setup','pinScr','susp','app'];
+const SCREENS=['splash','login','setup','susp','app'];
 function screen(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0)}
 const say=(id,t,cls)=>{const m=$(id);m.textContent=t||'';m.className='msg'+(cls?' '+cls:'')};
 async function api(path,body){
@@ -327,18 +305,19 @@ function render(){
 function shopMin(){const m=Math.floor(Number(data&&data.shop&&data.shop.minPoints)||10);return m<10?10:m}
 function renderShopWallet(){
  const a=data.account||{}, linked=!!a.shopLinked;
- const sh=data.shop||{enabled:true};$('shopWalletCard').classList.toggle('hidden',sh.enabled===false);
+ const sh=data.shop||{enabled:true};$('shopWalletCard').classList.toggle('hidden',sh.enabled===false||a.methodId!=='yasshop');
  $('shopPoints').min=shopMin();$('shopPoints').placeholder='Minimum '+shopMin()+' points';
- $('shopLinkForm').classList.toggle('hidden',linked);
- $('shopLinkedBox').classList.toggle('hidden',!linked);
- $('shopStatus').textContent=linked?'Your VIP account is securely linked to YAS SHOP.':'Generate a one-time link code from the Wallet section in YAS SHOP, then enter it here.';
- $('shopLinkedEmail').textContent=a.shopEmail||'Linked account';
+ const pts=Math.floor(Number(a.points)||0),minP=shopMin(),canTx=pts>=minP;
+ $('shopStatus').textContent=canTx?'You reached the minimum. Transfer your points to your YAS SHOP wallet.':'Minimum to transfer: '+fmt(minP)+' points. You have '+fmt(pts)+'.';
+ $('shopLinkedEmail').textContent=a.walletNumber||a.shopEmail||'—';
+ $('shopTransferBtn').classList.toggle('hidden',!canTx);$('shopPoints').classList.toggle('hidden',!canTx);
+ if(canTx&&!$('shopPoints').value&&document.activeElement!==$('shopPoints'))$('shopPoints').value=String(Math.floor(pts/10)*10);
  const input=$('shopPoints'),msg=$('shopTransferMsg');
  const key='vip_shop_pending_'+a.number;
  let pending=null;try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
  if(pending&&pending.transferId&&(data.shopTransfers||[]).some(t=>t.transferId===pending.transferId&&t.state==='completed')){LS.set(key,'');pending=null}
  if(pending&&pending.transferId&&Number.isSafeInteger(Number(pending.points))){
-  input.value=String(pending.points);input.disabled=true;
+  input.value=String(pending.points);input.disabled=true;input.classList.remove('hidden');$('shopTransferBtn').classList.remove('hidden');
   $('shopTransferBtn').textContent='Retry pending transfer';
   msg.textContent='A transfer is pending. Retry with the same reference to complete it safely.';
  }else{input.disabled=false;$('shopTransferBtn').textContent='Transfer to YAS SHOP'}
@@ -401,48 +380,29 @@ $('gBtn').onclick=async()=>{
  }finally{b.disabled=false}
 };
 getRedirectResult(auth).catch(e=>{const m=gErr(e);if(m)say('loginMsg',m,'bad')});
-$('nextBtn').onclick=()=>{
+$('nextBtn').onclick=async()=>{
  const name=$('fName').value.trim(),m=methods.find(x=>x.id===$('fMethod').value)||{},wallet=$('fWallet').value.trim();
  if(name.length<2)return say('regMsg','Enter your name','bad');
  if(!m.id)return say('regMsg','Choose a category','bad');
  {const ie=idErr(m,wallet);if(ie)return say('regMsg',ie,'bad')}
- draft={name,methodId:m.id,walletNumber:m.requiresId?wallet:''};say('regMsg','');say('pinMsg','');$('pinIn').value='';$('pinIn2').value='';screen('pinScr');setTimeout(()=>$('pinIn').focus(),60);
-};
-$('pinBack').onclick=()=>screen('setup');
-$('pinIn').addEventListener('input',()=>{$('pinIn').value=$('pinIn').value.replace(/\D/g,'').slice(0,6);if($('pinIn').value.length===6)$('pinIn2').focus()});
-$('pinIn2').addEventListener('input',()=>{$('pinIn2').value=$('pinIn2').value.replace(/\D/g,'').slice(0,6);if($('pinIn2').value.length===6)$('pinBtn').click()});
-$('pinBtn').onclick=async()=>{
- const pin=$('pinIn').value.trim();if(!draft)return screen('setup');if(!/^\d{6}$/.test(pin))return say('pinMsg','Enter the 6-digit PIN','bad');
- if($('pinIn2').value.trim()!==pin)return say('pinMsg','The two PINs do not match','bad');
- $('pinBtn').disabled=true;say('pinMsg','Creating…');
- try{await api('register',{...draft,pin,deviceId:(()=>{let d=LS.get('acct_dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');LS.set('acct_dev',d)}return d})()});say('pinMsg','');draft=null;busy=false;await load(false)}
- catch(e){say('pinMsg',e.message,'bad');if(e.status===400&&/ID/.test(e.message)){screen('setup');say('regMsg',e.message,'bad')}$('pinIn').value='';$('pinIn2').value=''}finally{$('pinBtn').disabled=false}
-};
-$('shopLinkCode').addEventListener('input',()=>{$('shopLinkCode').value=$('shopLinkCode').value.replace(/\D/g,'').slice(0,8)});
-$('shopLinkBtn').onclick=async()=>{
- const code=$('shopLinkCode').value.trim(),pin=$('shopLinkPin').value.trim();
- if(!/^\d{8}$/.test(code))return say('shopLinkMsg','Enter the 8-digit link code','bad');
- if(!/^\d{6}$/.test(pin))return say('shopLinkMsg','Enter your 6-digit VIP PIN','bad');
- $('shopLinkBtn').disabled=true;say('shopLinkMsg','Linking account…');
- try{const r=await api('shop-link',{code,pin});$('shopLinkCode').value='';$('shopLinkPin').value='';say('shopLinkMsg','✓ YAS SHOP account linked','ok');busy=false;await load(false)}
- catch(e){say('shopLinkMsg',e.message,'bad')}
- finally{$('shopLinkBtn').disabled=false}
+ $('nextBtn').disabled=true;say('regMsg','Creating…');
+ try{await api('register',{name,methodId:m.id,walletNumber:m.requiresId?wallet:'',deviceId:(()=>{let d=LS.get('acct_dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');LS.set('acct_dev',d)}return d})()});say('regMsg','');busy=false;await load(false)}
+ catch(e){say('regMsg',e.message,'bad')}finally{$('nextBtn').disabled=false}
 };
 $('shopPoints').addEventListener('input',()=>{
  const n=Math.floor(Number($('shopPoints').value)||0);$('shopPreview').textContent=n>=0?usd(n):'$0.00';
 });
 $('shopTransferBtn').onclick=async()=>{
- const points=Math.floor(Number($('shopPoints').value)||0),pin=$('shopTransferPin').value.trim();
- const minP=shopMin();if(!Number.isSafeInteger(points)||points<minP||points%10!==0)return say('shopTransferMsg','Enter at least '+minP+' points in multiples of 10','bad');
- if(!/^\d{6}$/.test(pin))return say('shopTransferMsg','Enter your 6-digit VIP PIN','bad');
+ const points=Math.floor(Number($('shopPoints').value)||0),pin='';
+ const minP=shopMin();let hasPend=false;try{const pp=JSON.parse(LS.get('vip_shop_pending_'+data.account.number)||'null');hasPend=!!(pp&&pp.transferId)}catch(e){}if(!Number.isSafeInteger(points)||(!hasPend&&points<minP)||points%10!==0)return say('shopTransferMsg','Enter at least '+minP+' points in multiples of 10','bad');
  const key='vip_shop_pending_'+data.account.number;let pending=null;
  try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
  if(pending&&pending.transferId&&Number(pending.points)!==points)return say('shopTransferMsg','A previous transfer is pending. Retry that exact amount first.','bad');
  if(!pending||!pending.transferId){pending={transferId:crypto.randomUUID().replace(/-/g,''),points};LS.set(key,JSON.stringify(pending));}
  $('shopTransferBtn').disabled=true;say('shopTransferMsg','Processing transfer…');
  try{
-  const r=await api('shop-transfer',{points:pending.points,pin,transferId:pending.transferId});
-  if(r.state==='completed'){LS.set(key,'');$('shopTransferPin').value='';say('shopTransferMsg','✓ '+fmt(points)+' points transferred successfully','ok');busy=false;await load(false)}
+  const r=await api('shop-transfer',{points:pending.points,transferId:pending.transferId});
+  if(r.state==='completed'){LS.set(key,'');$('shopPoints').value='';say('shopTransferMsg','✓ '+fmt(points)+' points transferred successfully','ok');busy=false;await load(false)}
   else{say('shopTransferMsg',r.message||'Transfer is pending. Retry this same transfer.','bad');busy=false;await load(true)}
  }catch(e){
   // 4xx = rejected before any points were reserved (wrong PIN, not enough points...): forget the reference so the form is not stuck.

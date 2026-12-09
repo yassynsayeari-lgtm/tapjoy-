@@ -3,6 +3,7 @@
 // Creates the VIP account automatically. The Account ID is generated here; the user only chooses a 6-digit PIN.
 import { handler, json, HttpError, readJson, commit, write, mustCommit, verifyIdToken, isAlreadyExists, queryEq, getDoc } from '../../_lib/fb.js';
 import { accountByUid, cleanPin6, cleanText, pickMethod, suspension, hashPin } from '../../_lib/vip.js';
+import { shopLinkFields } from '../../_lib/vipshop.js';
 
 const newNumber = () => {
   const a = new Uint32Array(9); crypto.getRandomValues(a);
@@ -14,12 +15,17 @@ export const onRequest = handler(async ({ request, env }) => {
   const { uid, email } = await verifyIdToken(env, request);
   if (!email) throw new HttpError(401, 'Please sign in with Google');
   const b = await readJson(request);
-  const pin = cleanPin6(b.pin);
-  const pinSalt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join('');
-  const pinHash = await hashPin(pinSalt, pin);
+  // The PIN step was removed: Google sign-in is the only credential. A PIN is stored only if an older client still sends one.
+  let pinSalt = '', pinHash = '';
+  if (b.pin !== undefined && b.pin !== '') {
+    const pin = cleanPin6(b.pin);
+    pinSalt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join('');
+    pinHash = await hashPin(pinSalt, pin);
+  }
   const name = cleanText(b.name, 2, 40, 'your name');
   const { method, walletNumber } = await pickMethod(env, b.methodId, b.walletNumber);
   if (await accountByUid(env, uid)) throw new HttpError(409, 'You already have an account on this Google account.');
+  const shopF = await shopLinkFields(env, method, walletNumber, '');
   const deviceId = String(b.deviceId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   // a device that already holds a banned/suspended account cannot open a new one
   if (deviceId) {
@@ -55,7 +61,7 @@ export const onRequest = handler(async ({ request, env }) => {
     const number = newNumber();
     const r = await commit(env, [write(env, `vipAccounts/${number}`, {
       set: [[['name'], name], [['method'], method.name], [['methodId'], method.id], [['walletNumber'], walletNumber],
-        [['googleUid'], uid], [['googleEmail'], email], [['deviceId'], deviceId], [['pinHash'], pinHash], [['pinSalt'], pinSalt], [['points'], 0], [['accounts'], 0],
+        [['googleUid'], uid], [['googleEmail'], email], [['deviceId'], deviceId], ...(pinHash ? [[['pinHash'], pinHash], [['pinSalt'], pinSalt]] : []), ...shopF.set, [['points'], 0], [['accounts'], 0],
         [['enabled'], true], [['banned'], false], [['unclaimed'], false]],
       ts: [['createdAt'], ['activatedAt']], exists: false,
     })]);

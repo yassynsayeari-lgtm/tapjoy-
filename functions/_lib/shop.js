@@ -170,3 +170,15 @@ export async function creditShopWallet(env, { uid, transferId, vipNumber, points
   }
   return { alreadyCredited: false, balance: newBalance };
 }
+
+/** YAS SHOP customer number (8 digits, claimed by the customer app in userNumbers/<no>) -> the customer's account. */
+export async function getShopUserByNumber(env, no) {
+  const n = String(no || '').trim();
+  if (!/^\d{8}$/.test(n)) return null;
+  const r = await firestore(env, 'userNumbers/' + n);
+  if (r.status === 404) return null;
+  const uid = String((decodeFields(r.body.fields) || {}).uid || '');
+  if (!uid) return null;
+  const u = await getShopUser(env, uid);
+  return u ? { uid, ...u } : null;
+}

@@ -34,9 +34,8 @@ export const onRequest = handler(async ({ request, env }) => {
   const blocked = suspension(accMeta.data || {});
   if (blocked) throw suspendedError(blocked);
   const shopUid = String((accMeta.data || {}).shopUid || '');
-  if (!shopUid) throw new HttpError(409, 'Link your YAS SHOP account before transferring points');
+  if (!shopUid || (accMeta.data || {}).methodId !== 'yasshop') throw new HttpError(409, 'Choose the YAS SHOP category with your YAS SHOP account number first');
 
-  await verifyVipPin(env, number, body.pin);
   const retry = await getDocMeta(env, 'vipShopTransfers/' + transferId);
   // A retry of an already-reserved transfer must always be able to finish; only NEW transfers obey the admin switches.
   if (!retry) {

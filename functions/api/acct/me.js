@@ -12,7 +12,7 @@ export const onRequest = handler(async ({ request, env }) => {
   const { number, acc } = found;
   const susp = suspension(acc);
   if (susp) throw suspendedError(susp);
-  const [t, inv, methods, shopTransfers, shopCfg] = await Promise.all([queryEq(env, 'vipTransfers', 'number', number), queryEq(env, 'vipInvoices', 'number', number), listMethods(env), queryEq(env, 'vipShopTransfers', 'number', number, 100), shopSettings(env)]);
+  const [t, inv, methods, shopTransfers, shopCfg] = await Promise.all([queryEq(env, 'vipTransfers', 'number', number), queryEq(env, 'vipInvoices', 'number', number), listMethods(env, acc.methodId === 'yasshop'), queryEq(env, 'vipShopTransfers', 'number', number, 100), shopSettings(env)]);
   const pts = Math.floor(Number(acc.points) || 0);
   return json({
     ok: true, state: 'ready', methods, shop: { enabled: shopCfg.enabled, minPoints: shopCfg.minPoints },
