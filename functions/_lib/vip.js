@@ -42,12 +42,12 @@ export async function vipSettings(env) {
   return { enabled: s.enabled !== false };
 }
 /** YAS SHOP link controls (settings/shopLink): the admin decides visibility and the minimum transfer. */
-export const SHOP_MIN_FLOOR = 10;
+export const SHOP_MIN_FLOOR = 1000; // whole dollars only: 1,000 points = $1, no cents
 export async function shopSettings(env) {
   const s = (await getDoc(env, 'settings/shopLink')) || {};
   let min = Math.floor(Number(s.minPoints) || 0);
   if (min < SHOP_MIN_FLOOR) min = SHOP_MIN_FLOOR;
-  min = Math.ceil(min / 10) * 10;
+  min = Math.ceil(min / 1000) * 1000;
   return { enabled: s.enabled !== false, minOn: s.minOn === true, minPoints: s.minOn === true ? min : SHOP_MIN_FLOOR };
 }
 export const tsMs = (v) => (v ? Date.parse(v) || 0 : 0);

@@ -1072,7 +1072,7 @@ function applyAdminMode(id){const mode='dark';document.documentElement.setAttrib
 function renderThemes(cur){const g=$('themeGrid');if(!g)return;g.replaceChildren();APP_THEMES.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='theme-card'+(t.mode==='light'&&t.id!=='classic'?' lt':'')+(t.id===cur?' on':'');{const L=[],S=[],R=[],Q=[];if(t.deco){L.push(t.deco);S.push('cover');R.push('no-repeat');Q.push('right top')}if(t.pat){L.push(t.pat);S.push('76px 76px');R.push('repeat');Q.push('0 0')}L.push(t.bg);S.push('cover');R.push('no-repeat');Q.push('center');b.style.backgroundImage=L.join(',');b.style.backgroundSize=S.join(',');b.style.backgroundRepeat=R.join(',');b.style.backgroundPosition=Q.join(',')}if(t.id==='classic')b.style.color='#fff';const e=el('span',t.emoji,'te'),n=el('b',t.name),m=el('small',t.id==='classic'?'الشكل الحالي':(t.mode==='dark'?'🌙 ليلية ← تطبيقك نهاري':'☀️ نهارية ← تطبيقك ليلي'));b.append(e,n,m);b.onclick=async()=>{try{$('themeMsg').textContent='جارٍ الحفظ…';await setDoc(doc(db,'settings','appTheme'),{theme:t.id,mode:t.mode,updatedAt:serverTimestamp()});$('themeMsg').textContent='✓ تم تطبيق سمة «'+t.name+'» على تطبيق المستخدم'}catch(err){$('themeMsg').textContent='تعذّر الحفظ: '+err.message}};g.append(b)})}
 function onThemeDoc(snap){const id=snap.exists()&&snap.data().theme?snap.data().theme:'classic';applyAdminMode(id);renderThemes(themeById(id).id)}
 
-let vipAcc=[],vipInv=[],vipMeth=[],vipTabSel='accounts',vipSet={enabled:true},vipShop={enabled:true,minOn:false,minPoints:10},vipShopTx=[],vipNotice={},fraudSet={autoBan:false,maxScore:10,rules:null};
+let vipAcc=[],vipInv=[],vipMeth=[],vipTabSel='accounts',vipSet={enabled:true},vipShop={enabled:true,minOn:false,minPoints:1000},vipShopTx=[],vipNotice={},fraudSet={autoBan:false,maxScore:10,rules:null};
 const usdText=p=>'$'+(Math.floor(Math.max(0,Math.floor(Number(p)||0))/10)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ptsText=p=>(Math.floor(Number(p)||0)).toLocaleString('en-US');
 const tsMillis=v=>v&&v.toMillis?v.toMillis():(v&&v.seconds?v.seconds*1000:(v?Date.parse(v)||0:0));
@@ -1235,10 +1235,10 @@ function renderShopCat(list){
  const row=el('div','','vsec vtools'),tg=el('button',vipShop.enabled?'🙈 إخفاء عن المميزين':'👁 إظهار للمميزين','btn');
  tg.onclick=()=>save({enabled:!vipShop.enabled},vipShop.enabled?'✓ تم الإخفاء عن تطبيق المميز':'✓ أصبحت ظاهرة للمميزين');row.append(tg);c.append(row);
  const mb=el('div','','vsec'),mk=el('input'),mi=el('input'),ml=el('label','','chk');
- mk.type='checkbox';mk.checked=vipShop.minOn;ml.append(mk,el('span','تفعيل حد أدنى للتحويل (بدونه الحد 10 نقاط)'));
- mi.type='number';mi.min='10';mi.step='10';mi.value=vipShop.minPoints;mi.placeholder='الحد الأدنى بالنقاط (مضاعفات 10)';
+ mk.type='checkbox';mk.checked=vipShop.minOn;ml.append(mk,el('span','تفعيل حد أدنى للتحويل (بدونه الحد 1000 نقطة = 1$)'));
+ mi.type='number';mi.min='1000';mi.step='1000';mi.value=vipShop.minPoints;mi.placeholder='الحد الأدنى بالنقاط (مضاعفات 1000)';
  const ms=el('button','حفظ الحد الأدنى','btn');
- ms.onclick=()=>{const v=Math.floor(Number(mi.value)||0);if(mk.checked&&(v<10||v%10!==0))return msg.textContent='اكتب رقمًا من مضاعفات 10 (10 على الأقل)';save({minOn:mk.checked,minPoints:mk.checked?v:10},mk.checked?'✓ الحد الأدنى '+v+' نقطة':'✓ أُلغي الحد الأدنى (يبقى 10 نقاط)')};
+ ms.onclick=()=>{const v=Math.floor(Number(mi.value)||0);if(mk.checked&&(v<1000||v%1000!==0))return msg.textContent='اكتب رقمًا من مضاعفات 1000 (1000 على الأقل = 1$)';save({minOn:mk.checked,minPoints:mk.checked?v:1000},mk.checked?'✓ الحد الأدنى '+v+' نقطة':'✓ أُلغي الحد الأدنى (يبقى 1000 نقطة = 1$)')};
  mb.append(ml,vipField('الحد الأدنى (نقاط) — 1000 نقطة = $1',mi),ms,msg);c.append(mb);
  const st=el('div','','vsec');st.append(el('small','تحويلات مكتملة: '+done.length+' · قيد الإكمال: '+pend.length+' · إجمالي: '+usdText(done.reduce((a,x)=>a+(Number(x.points)||0),0))));
  [...done].sort((a,b)=>String(b.createdAt&&b.createdAt.seconds||'').localeCompare(String(a.createdAt&&a.createdAt.seconds||''))).slice(0,10).forEach(x=>st.append(el('div',(x.number||'')+' ← '+ptsText(x.points)+' نقطة → '+(x.shopEmail||'YAS SHOP'),'muted')));
@@ -1579,7 +1579,7 @@ unsubs.push(onSnapshot(collection(db,'vipAccounts'),s=>{vipAcc=s.docs.map(d=>({i
 unsubs.push(onSnapshot(collection(db,'vipInvoices'),s=>{vipInv=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipInvoices',e.message)));
 unsubs.push(onSnapshot(query(collection(db,'transactions'),orderBy('createdAt','desc'),limit(3000)),s=>{const m={},full={};s.docs.forEach(d=>{const x=d.data();if(x.type==='offer'&&x.uid){const t=tsMillis(x.createdAt);if(t)(m[x.uid]=m[x.uid]||[]).push(t);(full[x.uid]=full[x.uid]||[]).push({id:d.id,...x,t})}});offerMap=m;offerTx=full;fraudTick();if(current==='points')renderPoints()},()=>{}));
 unsubs.push(onSnapshot(doc(db,'settings','acct'),s=>{const d=s.exists()?s.data():{};vipSet={enabled:d.enabled!==false};renderVip()},()=>{}));
-unsubs.push(onSnapshot(doc(db,'settings','shopLink'),s=>{const d=s.exists()?s.data():{};vipShop={enabled:d.enabled!==false,minOn:d.minOn===true,minPoints:Math.max(10,Math.ceil((Math.floor(Number(d.minPoints)||10))/10)*10)};renderVip()},()=>{}));
+unsubs.push(onSnapshot(doc(db,'settings','shopLink'),s=>{const d=s.exists()?s.data():{};vipShop={enabled:d.enabled!==false,minOn:d.minOn===true,minPoints:Math.max(1000,Math.ceil((Math.floor(Number(d.minPoints)||1000))/1000)*1000)};renderVip()},()=>{}));
 unsubs.push(onSnapshot(collection(db,'vipShopTransfers'),s=>{vipShopTx=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipShopTransfers',e.message)));
 unsubs.push(onSnapshot(collection(db,'vipMethods'),s=>{vipMeth=s.docs.map(d=>({id:d.id,...d.data()}));renderVip()},e=>console.warn('vipMethods',e.message)));
 unsubs.push(onSnapshot(doc(db,'adminSettings','fraud'),s=>{const d=s.exists()?s.data():{};fraudSet={autoBan:d.autoBan===true,maxScore:Number(d.maxScore)||10,rules:Array.isArray(d.rules)?d.rules:null};if(!ruleDirty){ruleDraft=normRules(fraudSet.rules);}if(current==='risk'){renderRisk();renderRuleEditor()}fraudTick()},()=>{}));

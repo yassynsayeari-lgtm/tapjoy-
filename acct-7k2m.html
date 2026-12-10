@@ -213,8 +213,8 @@ html[data-skin="day"] #app .who b,html[data-skin="day"] #app .avatar{-webkit-mas
     <div id="shopLinkedBox">
      <div class="kv"><span>Your YAS SHOP account number</span><b id="shopLinkedEmail">—</b></div>
      <p class="note">Fixed conversion rate: 1,000 VIP points = $1.00. Transfers are sent only to this linked account.</p>
-     <label for="shopPoints">VIP points to transfer</label><input id="shopPoints" type="number" inputmode="numeric" min="10" step="10" placeholder="Minimum 10 points">
-     <div class="kv"><span>Estimated YAS SHOP credit</span><b id="shopPreview">$0.00</b></div>
+     <label for="shopPoints">Dollars to transfer (whole dollars only)</label><input id="shopPoints" type="number" inputmode="numeric" min="1" step="1" placeholder="Dollars">
+     <div class="kv"><span>You will receive in YAS SHOP</span><b id="shopPreview">$0.00</b></div>
      <button class="btn hidden" id="shopTransferBtn" type="button">Transfer to YAS SHOP</button>
      <p class="msg" id="shopTransferMsg"></p>
     </div>
@@ -302,27 +302,27 @@ function render(){
  if(!$('tabProfile').contains(document.activeElement)){$('sWallet').value=a.walletNumber||'';$('sName').value=a.name||''}
  fSet();
 }
-function shopMin(){const m=Math.floor(Number(data&&data.shop&&data.shop.minPoints)||10);return m<10?10:m}
+function shopMin(){const m=Math.floor(Number(data&&data.shop&&data.shop.minPoints)||1000);return m<1000?1000:Math.ceil(m/1000)*1000}
 function renderShopWallet(){
  const a=data.account||{}, linked=!!a.shopLinked;
  const sh=data.shop||{enabled:true};$('shopWalletCard').classList.toggle('hidden',sh.enabled===false||a.methodId!=='yasshop');
- $('shopPoints').min=shopMin();$('shopPoints').placeholder='Minimum '+shopMin()+' points';
+ $('shopPoints').min=Math.ceil(shopMin()/1000);$('shopPoints').placeholder='Minimum $'+shopMin()/1000;
  const pts=Math.floor(Number(a.points)||0),minP=shopMin(),canTx=pts>=minP;
- $('shopStatus').textContent=canTx?'You reached the minimum. Transfer your points to your YAS SHOP wallet.':'Minimum to transfer: '+fmt(minP)+' points. You have '+fmt(pts)+'.';
+ $('shopStatus').textContent=canTx?'You have '+fmt(pts)+' points = $'+Math.floor(pts/1000)+' available. Whole dollars only; the leftover '+fmt(pts%1000)+' points stay here.':'Minimum to transfer: '+fmt(minP)+' points. You have '+fmt(pts)+'.';
  $('shopLinkedEmail').textContent=a.walletNumber||a.shopEmail||'—';
  $('shopTransferBtn').classList.toggle('hidden',!canTx);$('shopPoints').classList.toggle('hidden',!canTx);
- if(canTx&&!$('shopPoints').value&&document.activeElement!==$('shopPoints'))$('shopPoints').value=String(Math.floor(pts/10)*10);
+ if(canTx&&!$('shopPoints').value&&document.activeElement!==$('shopPoints'))$('shopPoints').value=String(Math.floor(pts/1000));
  const input=$('shopPoints'),msg=$('shopTransferMsg');
  const key='vip_shop_pending_'+a.number;
  let pending=null;try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
  if(pending&&pending.transferId&&(data.shopTransfers||[]).some(t=>t.transferId===pending.transferId&&t.state==='completed')){LS.set(key,'');pending=null}
  if(pending&&pending.transferId&&Number.isSafeInteger(Number(pending.points))){
-  input.value=String(pending.points);input.disabled=true;input.classList.remove('hidden');$('shopTransferBtn').classList.remove('hidden');
+  input.value=String(Math.round(pending.points/1000));input.disabled=true;input.classList.remove('hidden');$('shopTransferBtn').classList.remove('hidden');
   $('shopTransferBtn').textContent='Retry pending transfer';
   msg.textContent='A transfer is pending. Retry with the same reference to complete it safely.';
  }else{input.disabled=false;$('shopTransferBtn').textContent='Transfer to YAS SHOP'}
  const n=Math.floor(Number(input.value)||0);
- $('shopPreview').textContent=n>=0?usd(n):'$0.00';
+ $('shopPreview').textContent='$'+(n>0?n:0)+'.00';
  const list=$('shopTransferHistory');list.replaceChildren();
  const history=data.shopTransfers||[];
  if(!history.length)list.append(el('div','No YAS SHOP transfers yet.','empty'));
@@ -390,11 +390,11 @@ $('nextBtn').onclick=async()=>{
  catch(e){say('regMsg',e.message,'bad')}finally{$('nextBtn').disabled=false}
 };
 $('shopPoints').addEventListener('input',()=>{
- const n=Math.floor(Number($('shopPoints').value)||0);$('shopPreview').textContent=n>=0?usd(n):'$0.00';
+ const n=Math.floor(Number($('shopPoints').value)||0);$('shopPreview').textContent='$'+(n>0?n:0)+'.00';
 });
 $('shopTransferBtn').onclick=async()=>{
- const points=Math.floor(Number($('shopPoints').value)||0),pin='';
- const minP=shopMin();let hasPend=false;try{const pp=JSON.parse(LS.get('vip_shop_pending_'+data.account.number)||'null');hasPend=!!(pp&&pp.transferId)}catch(e){}if(!Number.isSafeInteger(points)||(!hasPend&&points<minP)||points%10!==0)return say('shopTransferMsg','Enter at least '+minP+' points in multiples of 10','bad');
+ const dollars=Math.floor(Number($('shopPoints').value)||0),points=dollars*1000,pin='';
+ const minP=shopMin();let hasPend=false;try{const pp=JSON.parse(LS.get('vip_shop_pending_'+data.account.number)||'null');hasPend=!!(pp&&pp.transferId)}catch(e){}if(!Number.isSafeInteger(points)||(!hasPend&&points<minP)||points%1000!==0||points>Math.floor(Number(data.account.points)||0))return say('shopTransferMsg',points>Math.floor(Number(data.account.points)||0)?'You do not have enough points':'Enter whole dollars: at least $'+minP/1000,'bad');
  const key='vip_shop_pending_'+data.account.number;let pending=null;
  try{pending=JSON.parse(LS.get(key)||'null')}catch(e){}
  if(pending&&pending.transferId&&Number(pending.points)!==points)return say('shopTransferMsg','A previous transfer is pending. Retry that exact amount first.','bad');
