@@ -41,6 +41,21 @@ public class MainActivity extends Activity {
     private boolean bio = false, unlocked = false, asking = false;
     private long stoppedAt = 0, coldAway = 0;
     private String startUrl = "https://tapjoy-elp.pages.dev/";
+    private String trustedHost = "tapjoy-elp.pages.dev";
+    private volatile boolean pageTrusted = true;
+
+    /** True for pages of this app only (the app host and its sub-domains, over https). */
+    private boolean isTrusted(String url) {
+        if (url == null || url.isEmpty()) return true;
+        try {
+            Uri u = Uri.parse(url);
+            String h = u.getHost();
+            return "https".equals(u.getScheme()) && h != null && (h.equals(trustedHost) || h.endsWith("." + trustedHost));
+        } catch (Exception e) { return false; }
+    }
+    private boolean trustedNow() { try { return web == null || isTrusted(web.getUrl()); } catch (Throwable t) { return true; } }
+    /** Runs a native action on the UI thread, only while the page on screen is the app's own page. */
+    private void ui(Runnable r) { runOnUiThread(() -> { if (trustedNow()) r.run(); }); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -48,6 +63,7 @@ public class MainActivity extends Activity {
         try {
             ApplicationInfo ai = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
             if (ai.metaData != null && ai.metaData.getString("startUrl") != null) startUrl = ai.metaData.getString("startUrl");
+            try { String th = Uri.parse(startUrl).getHost(); if (th != null && !th.isEmpty()) trustedHost = th; } catch (Exception ignored) {}
             bio = "true".equals(ai.metaData.getString("bio"));
             if ("true".equals(ai.metaData.getString("secure"))) getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
         } catch (Exception ignored) {}
@@ -77,18 +93,24 @@ public class MainActivity extends Activity {
         st.setCacheMode(WebSettings.LOAD_DEFAULT);
         st.setMediaPlaybackRequiresUserGesture(false);
         st.setSupportMultipleWindows(false);
+        st.setAllowFileAccessFromFileURLs(false);
+        st.setAllowUniversalAccessFromFileURLs(false);
+        st.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        st.setJavaScriptCanOpenWindowsAutomatically(false);
+        st.setGeolocationEnabled(false);
+        if (Build.VERSION.SDK_INT >= 26) st.setSafeBrowsingEnabled(true);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::nativeGoogle); }
-            @JavascriptInterface public long awayMs() { long v = coldAway; coldAway = 0; return v; }
-            @JavascriptInterface public String bioState() { return getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", ""); }
-            @JavascriptInterface public void enrollBio(String uid) { runOnUiThread(() -> enrollFingerprint(uid)); }
-            @JavascriptInterface public void verifyBio() { runOnUiThread(MainActivity.this::verifyFingerprint); }
-            @JavascriptInterface public void clearBio() { getSharedPreferences("yj", MODE_PRIVATE).edit().remove("bioUid").apply(); }
-            @JavascriptInterface public void tapjoyShow(String sdkKey, String uid, String placement) { runOnUiThread(() -> TapjoyHelper.show(MainActivity.this, web, sdkKey, uid, placement)); }
-            @JavascriptInterface public void pushToken() { runOnUiThread(MainActivity.this::sendPushToken); }
+            @JavascriptInterface public void googleSignIn() { ui(MainActivity.this::nativeGoogle); }
+            @JavascriptInterface public long awayMs() { if (!pageTrusted) return 0; long v = coldAway; coldAway = 0; return v; }
+            @JavascriptInterface public String bioState() { return pageTrusted ? getSharedPreferences("yj", MODE_PRIVATE).getString("bioUid", "") : ""; }
+            @JavascriptInterface public void enrollBio(String uid) { if (uid == null || uid.length() > 128) return; ui(() -> enrollFingerprint(uid)); }
+            @JavascriptInterface public void verifyBio() { ui(MainActivity.this::verifyFingerprint); }
+            @JavascriptInterface public void clearBio() { if (pageTrusted) getSharedPreferences("yj", MODE_PRIVATE).edit().remove("bioUid").apply(); }
+            @JavascriptInterface public void tapjoyShow(String sdkKey, String uid, String placement) { if (sdkKey == null || uid == null || sdkKey.length() > 200 || uid.length() > 128) return; ui(() -> TapjoyHelper.show(MainActivity.this, web, sdkKey, uid, placement)); }
+            @JavascriptInterface public void pushToken() { ui(MainActivity.this::sendPushToken); }
         }, "YasjoyNative");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
@@ -107,7 +129,8 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 String h = u.getHost() == null ? "" : u.getHost();
                 String sch = u.getScheme() == null ? "" : u.getScheme();
-                boolean inside = (sch.equals("https") || sch.equals("http")) && (h.endsWith("pages.dev") || h.endsWith("firebaseapp.com") || h.endsWith("googleapis.com") || h.endsWith("gstatic.com"));
+                boolean main = r.isForMainFrame();
+                boolean inside = sch.equals("https") && (h.equals(trustedHost) || h.endsWith("." + trustedHost) || h.equals("yasjoy.firebaseapp.com") || (!main && (h.endsWith("googleapis.com") || h.endsWith("gstatic.com"))));
                 if (inside || sch.equals("about") || sch.equals("blob") || sch.equals("data")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 return true;
@@ -117,7 +140,8 @@ public class MainActivity extends Activity {
                     v.loadData("<html><body style='background:#031046;color:#fff;font-family:sans-serif;text-align:center;padding-top:30vh'><h2>No connection</h2><p>Check your internet and reopen the app.</p></body></html>", "text/html", "utf-8");
                 }
             }
-            @Override public void onPageStarted(WebView v, String url, Bitmap f) { super.onPageStarted(v, url, f); }
+            @Override public void onPageStarted(WebView v, String url, Bitmap f) { super.onPageStarted(v, url, f); pageTrusted = isTrusted(url); }
+            @Override public void onPageFinished(WebView v, String url) { super.onPageFinished(v, url); pageTrusted = isTrusted(url); }
         });
 
         { android.content.SharedPreferences sp = getSharedPreferences("yj", MODE_PRIVATE); long ls = sp.getLong("stopAt", 0), stt = sp.getLong("startAt", 0); coldAway = (ls > stt && ls > 0) ? System.currentTimeMillis() - ls : 0; }

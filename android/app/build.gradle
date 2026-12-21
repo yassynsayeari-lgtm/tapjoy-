@@ -13,16 +13,26 @@ android {
     defaultConfig {
         minSdk 24
         targetSdk 36
-        versionCode 14
-        versionName "3.2.2"
+        versionCode 15
+        versionName "3.2.3"
     }
 
     signingConfigs {
         yasjoy {
-            storeFile file('../yasjoy.keystore')
-            storePassword 'yasjoy2026'
-            keyAlias 'yasjoy'
-            keyPassword 'yasjoy2026'
+            def envStore = System.getenv('YJ_STORE_FILE')
+            if (envStore && file(envStore).exists()) {
+                // private key supplied by the build server (GitHub secrets)
+                storeFile file(envStore)
+                storePassword System.getenv('YJ_STORE_PASS')
+                keyAlias System.getenv('YJ_KEY_ALIAS') ?: 'yasjoy'
+                keyPassword System.getenv('YJ_KEY_PASS')
+            } else {
+                // legacy key: kept only so installed apps keep updating until the private key is switched on
+                storeFile file('../yasjoy.keystore')
+                storePassword 'yasjoy2026'
+                keyAlias 'yasjoy'
+                keyPassword 'yasjoy2026'
+            }
         }
     }
 

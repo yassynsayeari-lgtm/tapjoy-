@@ -1,11 +1,12 @@
 // POST /api/ref/apply   (Authorization: Bearer <user Firebase ID token>)   body: {"code":"<VIP Account ID>"}
 // Links the signed-in user to a VIP account. From then on every point the user earns goes to that account automatically.
-import { handler, json, HttpError, readJson, verifyIdToken, getDocMeta, getDoc, commit, write, mustCommit } from '../../_lib/fb.js';
+import { rateLimit, tooMany, handler, json, HttpError, readJson, verifyIdToken, getDocMeta, getDoc, commit, write, mustCommit } from '../../_lib/fb.js';
 import { cleanNumber, suspension, isConflict } from '../../_lib/vip.js';
 
 export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid } = await verifyIdToken(env, request);
+  if (!rateLimit('ref:' + uid, 12, 60000)) throw tooMany();
   const number = cleanNumber((await readJson(request)).code);
   const user = await getDocMeta(env, `users/${uid}`);
   if (!user) throw new HttpError(404, 'User not found');

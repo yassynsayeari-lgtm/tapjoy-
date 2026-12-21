@@ -1,7 +1,7 @@
 // POST /api/acct/shop-transfer
 // body: { points: integer multiple of 10, pin: "VIP PIN", transferId: unique client-generated id }
 // Fixed rate: 1,000 VIP points = USD 1.00. Funds are reserved once in Tapjoy, then credited once in YAS SHOP.
-import { handler, json, HttpError, readJson, getDocMeta, commit, write, verifyIdToken } from '../../_lib/fb.js';
+import { rateLimit, tooMany, handler, json, HttpError, readJson, getDocMeta, commit, write, verifyIdToken } from '../../_lib/fb.js';
 import { accountByUid, suspension, suspendedError, usd, verifyVipPin, shopSettings } from '../../_lib/vip.js';
 import { creditShopWallet, getShopUser } from '../../_lib/shop.js';
 
@@ -18,6 +18,7 @@ export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid, email } = await verifyIdToken(env, request);
   if (!email) throw new HttpError(401, 'Sign in to the VIP app first');
+  if (!rateLimit('stx:' + uid, 12, 60000)) throw tooMany();
   const body = await readJson(request);
   const transferId = cleanTransferId(body.transferId);
   const points = Number(body.points);

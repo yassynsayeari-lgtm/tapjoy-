@@ -2,7 +2,7 @@
 // Records the user's IP + country from Cloudflare (server side, cannot be spoofed by the app).
 // - The FIRST country seen is stored as the fixed country.
 // - If the account later connects from a different country it is banned automatically.
-import { handler, json, HttpError, verifyIdToken, getDoc, write, commit, mustCommit, clientGeo, isMissing } from '../_lib/fb.js';
+import { handler, json, HttpError, verifyIdToken, getDoc, write, commit, mustCommit, clientGeo, isMissing, rateLimit, tooMany } from '../_lib/fb.js';
 
 const cut = (v, n) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const DEVICE_FIELDS = { ua: 300, platform: 60, platformVersion: 30, model: 60, brand: 60, lang: 20, langs: 100, tz: 60, screen: 24, dpr: 8, cores: 4, mem: 6, touch: 3, conn: 20, standalone: 5, vendor: 60, app: 20, fp: 40, gpu: 100, webdriver: 5 };
@@ -10,8 +10,9 @@ const DEVICE_FIELDS = { ua: 300, platform: 60, platformVersion: 30, model: 60, b
 export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid } = await verifyIdToken(env, request);
+  if (!rateLimit('geo:' + uid, 12, 60000)) throw tooMany();
   let body = {};
-  try { body = (await request.json()) || {}; } catch (e) { /* body is optional */ }
+  try { if (Number(request.headers.get('content-length') || 0) <= 20000) body = (await request.json()) || {}; } catch (e) { /* body is optional */ }
   const { ip, country } = clientGeo(request);
   const user = await getDoc(env, `users/${uid}`);
   if (!user) throw new HttpError(404, 'User document not found');

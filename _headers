@@ -1,6 +1,19 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), bluetooth=(), serial=(), midi=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
 /acct-7k2m
   X-Robots-Tag: noindex, nofollow, noarchive
+/acct-7k2m.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+/admin
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-cache
 /admin.html
+  X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache

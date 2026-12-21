@@ -36,6 +36,26 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Prepare the private signing key (optional)
+        env:
+          KS_B64: ${{ secrets.YJ_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.YJ_STORE_PASS }}
+          KEY_ALIAS: ${{ secrets.YJ_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.YJ_KEY_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            {
+              echo "YJ_STORE_FILE=$RUNNER_TEMP/release.keystore"
+              echo "YJ_STORE_PASS=$KS_PASS"
+              echo "YJ_KEY_ALIAS=${KEY_ALIAS:-yasjoy}"
+              echo "YJ_KEY_PASS=${KEY_PASS:-$KS_PASS}"
+            } >> "$GITHUB_ENV"
+            echo "Using the private signing key."
+          else
+            echo "No private signing key configured: using the legacy key."
+          fi
+
       - name: Build the three YASJOY APKs (user, admin, account)
         working-directory: android
         run: gradle --no-daemon :app:assembleUserRelease :app:assembleAdminRelease :app:assembleVipRelease :app:bundleUserRelease

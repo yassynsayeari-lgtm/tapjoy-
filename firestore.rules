@@ -46,7 +46,9 @@ service cloud.firestore {
       let m = get(methodPath(w.methodId)).data;
 
       return
-        beforeUser.balance is number
+        beforeUser.get('banned', false) != true
+        && (beforeUser.get('wdAllow', false) == true || beforeUser.get('wdHidden', false) != true)
+        && beforeUser.balance is number
         && afterUser.balance is number
         && afterUser.balance >= 0
         && afterUser.balance < beforeUser.balance
@@ -140,35 +142,6 @@ service cloud.firestore {
           && request.auth.uid == uid
           && request.resource.data.diff(resource.data)
             .affectedKeys().hasOnly([
-              'ip',
-              'previousIp',
-              'ipAt',
-              'countryCode',
-              'country',
-              'countryAt',
-              'countrySrc',
-              'lastCountryCode',
-              'lastCountry',
-              'previousCountryCode',
-              'banned',
-              'banReason',
-              'bannedBy',
-              'bannedAt'
-            ])
-          && (
-            resource.data.get('banned', false) != true
-            || request.resource.data.banned == true
-          )
-          && (
-            resource.data.get('countryCode', '') == ''
-            || request.resource.data.countryCode == resource.data.countryCode
-          )
-        )
-        || (
-          signedIn()
-          && request.auth.uid == uid
-          && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly([
               'balance',
               'lastWithdrawalId'
             ])
@@ -193,6 +166,7 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','publicId','method','methodId','displayLabel','coins','walletAddress','status','createdAt'])
         && validWithdrawal(request.auth.uid, id);
 
       allow update: if isStaff();
@@ -212,6 +186,7 @@ service cloud.firestore {
         && request.resource.data.coins is int
         && request.resource.data.coins < 0
         && request.resource.data.withdrawalId == id
+        && request.resource.data.keys().hasOnly(['uid','type','coins','withdrawalId','createdAt'])
         && validWithdrawal(request.auth.uid, id);
 
       allow update: if false;

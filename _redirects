@@ -1,0 +1,12 @@
+# Project files that are not part of the website. They are sent back to the home page instead of being served.
+/android /  302
+/android/* /  302
+/android-parked /  302
+/android-parked/* /  302
+/.github /  302
+/.github/* /  302
+/functions /  302
+/functions/* /  302
+/SETUP.md /  302
+/README.md /  302
+/firestore.rules /  302

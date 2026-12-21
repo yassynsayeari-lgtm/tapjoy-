@@ -1,7 +1,7 @@
 // POST /api/acct/shop-link
 // body: { code: "8 digits", pin: "VIP PIN" }
 // The YAS SHOP code is short-lived, one-time, and was issued to a Firebase-authenticated Shop user.
-import { handler, json, HttpError, readJson, getDocMeta, queryEq, commit, write, verifyIdToken } from '../../_lib/fb.js';
+import { rateLimit, tooMany, handler, json, HttpError, readJson, getDocMeta, queryEq, commit, write, verifyIdToken } from '../../_lib/fb.js';
 import { accountByUid, suspension, suspendedError, cleanPin6, verifyVipPin, shopSettings } from '../../_lib/vip.js';
 
 
@@ -26,6 +26,7 @@ export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid, email } = await verifyIdToken(env, request);
   if (!email) throw new HttpError(401, 'Sign in to the VIP app with Google first');
+  if (!rateLimit('slk:' + uid, 12, 60000)) throw tooMany();
   const body = await readJson(request);
   const code = String(body.code || '').trim();
   if (!/^\d{8}$/.test(code)) throw new HttpError(400, 'Enter the 8-digit YAS SHOP link code');

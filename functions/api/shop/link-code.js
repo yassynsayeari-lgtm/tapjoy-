@@ -1,6 +1,6 @@
 // POST /api/shop/link-code
 // Called by a signed-in YAS SHOP customer. The short-lived code is entered in the VIP app.
-import { handler, json, HttpError, commit, write, getDocMeta, queryEq } from '../../_lib/fb.js';
+import { rateLimit, tooMany, handler, json, HttpError, commit, write, getDocMeta, queryEq } from '../../_lib/fb.js';
 import { verifyShopIdToken, getShopUser } from '../../_lib/shop.js';
 
 const newCode = () => {
@@ -13,6 +13,7 @@ export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid, email } = await verifyShopIdToken(env, request);
   if (!email) throw new HttpError(401, 'A verified YAS SHOP account is required');
+  if (!rateLimit('lnk:' + uid, 6, 60000)) throw tooMany();
   const user = await getShopUser(env, uid);
   if (!user) throw new HttpError(404, 'YAS SHOP profile is not ready. Sign in again.');
   if (user.data.sus === true || user.data.disabled === true) throw new HttpError(403, 'YAS SHOP account is suspended');

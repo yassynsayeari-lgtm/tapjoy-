@@ -18,10 +18,10 @@ export const cors = {
   'access-control-max-age': '86400',
 };
 export const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors },
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...cors },
 });
 export const text = (body, status = 200) => new Response(String(body), {
-  status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...cors },
+  status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...cors },
 });
 export function handler(fn) {
   return async (ctx) => {
@@ -235,9 +235,27 @@ export function md5Hex(str) {
 }
 
 /* ---------- small helpers ---------- */
-export async function readJson(request) {
-  try { return await request.json(); } catch { throw new HttpError(400, 'Invalid JSON body'); }
+export async function readJson(request, max = 65536) {
+  const len = Number(request.headers.get('content-length') || 0);
+  if (len > max) throw new HttpError(413, 'Request is too large');
+  let raw = '';
+  try { raw = await request.text(); } catch { throw new HttpError(400, 'Invalid JSON body'); }
+  if (raw.length > max) throw new HttpError(413, 'Request is too large');
+  try { return JSON.parse(raw); } catch { throw new HttpError(400, 'Invalid JSON body'); }
 }
+/* Light per-server throttle (best effort: each Cloudflare isolate keeps its own counters). Returns false when the caller is over the limit. */
+const rlMap = new Map();
+export function rateLimit(key, max, windowMs) {
+  const now = Date.now();
+  let e = rlMap.get(key);
+  if (!e || now - e.t >= e.w) {
+    e = { t: now, n: 0, w: windowMs }; rlMap.set(key, e);
+    if (rlMap.size > 4000) { for (const [k, v] of rlMap) if (now - v.t >= v.w) rlMap.delete(k); if (rlMap.size > 4000) rlMap.clear(); }
+  }
+  e.n++;
+  return e.n <= max;
+}
+export const tooMany = () => new HttpError(429, 'Too many requests. Please wait a moment and try again.');
 export const isUid = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(s);
 export function clientGeo(request) {
   const cf = request.cf || {};

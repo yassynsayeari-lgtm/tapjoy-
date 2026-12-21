@@ -33,7 +33,7 @@ async function params(request) {
 }
 async function log(env, wallId, result, p, request) {
   try {
-    const id = crypto.randomUUID();
+    const id = result === 'bad_signature' ? `bad_${wallId}_${Math.floor(Date.now() / 60000)}` : crypto.randomUUID();
     await commit(env, [write(env, `postbackLogs/${id}`, {
       set: [[['wallId'], wallId], [['result'], result], [['uid'], clean(p.uid).slice(0, 40)], [['txid'], clean(p.txid).slice(0, 80)],
         [['amount'], clean(p.amount).slice(0, 20)], [['ip'], clean(request.headers.get('cf-connecting-ip')).slice(0, 45)]],

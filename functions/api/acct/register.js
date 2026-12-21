@@ -1,7 +1,7 @@
 // POST /api/acct/register   (Authorization: Bearer <Google-signed-in Firebase ID token>)
 // body: {"name":"Ali","methodId":"personal|none|<category id>","walletNumber":"(not needed for Personal/None)","pin":"<6 digits chosen by the user>"}
 // Creates the VIP account automatically. The Account ID is generated here; the user only chooses a 6-digit PIN.
-import { handler, json, HttpError, readJson, commit, write, mustCommit, verifyIdToken, isAlreadyExists, queryEq, getDoc } from '../../_lib/fb.js';
+import { rateLimit, tooMany, handler, json, HttpError, readJson, commit, write, mustCommit, verifyIdToken, isAlreadyExists, queryEq, getDoc } from '../../_lib/fb.js';
 import { accountByUid, cleanPin6, cleanText, pickMethod, suspension, hashPin } from '../../_lib/vip.js';
 import { shopLinkFields } from '../../_lib/vipshop.js';
 
@@ -14,6 +14,7 @@ export const onRequest = handler(async ({ request, env }) => {
   if (request.method !== 'POST') throw new HttpError(405, 'Use POST');
   const { uid, email } = await verifyIdToken(env, request);
   if (!email) throw new HttpError(401, 'Please sign in with Google');
+  if (!rateLimit('reg:' + uid, 6, 60000)) throw tooMany();
   const b = await readJson(request);
   // The PIN step was removed: Google sign-in is the only credential. A PIN is stored only if an older client still sends one.
   let pinSalt = '', pinHash = '';
