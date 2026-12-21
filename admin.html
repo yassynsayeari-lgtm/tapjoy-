@@ -1804,6 +1804,19 @@ async function autoBanTamper(uid,user){
  autoBanned.add(uid);
  try{await updateDoc(doc(db,'users',uid),{banned:true,banReason:'tampering',bannedBy:'auto',bannedAt:serverTimestamp()})}catch(e){console.warn('auto-ban failed',e)}
 }
+function renderUserOffers(uid,box){
+ box.replaceChildren();buildGlobalLv();
+ const tx=(offerTx[uid]||[]).slice().sort((a,b)=>b.t-a.t),by=new Map();
+ tx.forEach(x=>{const key=String((x.wallId||'?')+'|'+(x.offerId||x.offerName||x.txid||x.id)),o=by.get(key)||{key,name:x.offerName||x.wallName||'عرض',wall:x.wallName||x.provider||'',img:x.offerImage||'',pts:0,done:0,max:0,tot:0,last:x.t};
+  o.pts+=Number(x.coins)||0;o.done+=1;o.max=Math.max(o.max,Number(x.level)||0);o.tot=Math.max(o.tot,Number(x.offerLevelsTotal)||0,(globalLv[key]||{}).tot||0);if(!o.img&&x.offerImage)o.img=x.offerImage;by.set(key,o)});
+ if(!by.size){box.append(el('p','لم ينجز هذا المستخدم أي عرض بعد.','muted'));return}
+ [...by.values()].sort((a,b)=>b.last-a.last).forEach(o=>{
+  const lv=Math.max(o.max,o.done),row=el('div','','ai-urow'),t=el('div','','ai-utxt');
+  if(o.img&&/^https:\/\//i.test(o.img)){const im=document.createElement('img');im.src=o.img;im.alt='';im.referrerPolicy='no-referrer';im.loading='lazy';im.style.cssText='width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none';im.onerror=()=>im.replaceWith(el('span','🎮'));row.append(im)}else row.append(el('span','🎮'));
+  const full=o.tot>0&&lv>=o.tot;
+  t.append(el('b',o.name),el('small',(o.wall?o.wall+' · ':'')+o.pts.toLocaleString('en-US')+' نقطة'),el('small',o.tot>0?(full?'✅ أكمل كل المستويات ('+o.tot+')':'المستوى '+lv+' من '+o.tot+' — متبقٍ '+(o.tot-lv)):'المستوى '+lv+' (إجمالي المستويات غير معروف)'));
+  row.append(t);box.append(row)});
+}
 function renderWithdrawals(){
  const list=$('withdrawList'),old=list.querySelector('.wd-carousel'),keep=old&&old.dataset.status===status?old.scrollLeft:0;
  list.replaceChildren();
@@ -1831,6 +1844,9 @@ function renderWithdrawals(){
   const stats=el('div','','wd-stats');
   [['إجمالي النقاط',totalPoints.toLocaleString('en-US')],['المبلغ المستحق',allAmountsKnown?formatMoney(totalAmount,withdrawalAmountInfo(first).unit||'USD'):'غير مكتمل'],['العمليات',String(group.items.length)]].forEach(([l,v])=>{const d=el('div');d.append(el('span',l),el('b',v));stats.append(d)});
   card.append(stats);
+  {const pb=el('button','🎯 النقاط — عروض المستخدم','btn'),pbox=el('div','','details-box offers-box');pbox.classList.add('hidden');pb.type='button';
+   pb.onclick=()=>{if(!pbox.classList.contains('hidden')){pbox.classList.add('hidden');return}pbox.classList.remove('hidden');renderUserOffers(uid,pbox)};
+   card.append(pb,pbox)}
   if(!allAmountsKnown)card.append(el('p','تنبيه: تعذّر تحديد مبلغ عملية أو أكثر. لا تؤكد الدفع قبل تصحيح فئة المبلغ في طريقة السحب.','warn'));
   const vline=el('div','جارٍ التحقق من العملية…','verify-line');card.append(vline);
   Promise.all(group.items.map(verifyWithdrawal)).then(rs=>{
